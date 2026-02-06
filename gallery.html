@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YAW ACADEMY | Photo Gallery</title>
+            <!-- Add "css/" before each filename -->
+    <link rel="stylesheet" href="css/layout-components.css">
+    <link rel="stylesheet" href="css/pages-content.css">
+    <link rel="stylesheet" href="css/login-dashboard.css">
+    <link rel="stylesheet" href="css/results-reportcards.css">
+    <link rel="stylesheet" href="css/gallery.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
+</head>
+<body>
+    <!-- HEADER -->
+    <header class="main-header">
+        <div class="container header-container">
+            <div class="logo-area">
+                <img src="images/logo.png" alt="YAW ACADEMY Logo" class="logo">
+                <div class="logo-text">
+                    <h1>YAW ACADEMY</h1>
+                    <p class="motto">Knowledge, Excellence, Integrity</p>
+                </div>
+            </div>
+            <nav class="main-nav" id="mainNav">
+                <ul>
+                    <li><a href="index.html"><i class="fas fa-home"></i> Home</a></li>
+                    <li><a href="about.html"><i class="fas fa-info-circle"></i> About Us</a></li>
+                    <li><a href="levels.html"><i class="fas fa-graduation-cap"></i> School Levels</a></li>
+                    <li><a href="history.html"><i class="fas fa-history"></i> History</a></li>
+                    <li><a href="ethics.html"><i class="fas fa-scale-balanced"></i> Code of Ethics</a></li>
+                    <li><a href="careers.html"><i class="fas fa-briefcase"></i> Careers</a></li>
+                    <li><a href="contact.html"><i class="fas fa-address-book"></i> Contact</a></li>
+                    <li><a href="gallery.html" class="active"><i class="fas fa-images"></i> Gallery</a></li>
+                    <li><a href="login.html" class="btn-login"><i class="fas fa-sign-in-alt"></i> Login</a></li>
+                    <li><a href="apply.html" class="btn-apply"><i class="fas fa-edit"></i> Apply Now</a></li>
+                </ul>
+            </nav>
+            <button class="menu-toggle" id="menuToggle">
+                <i class="fas fa-bars" id="menuIcon"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Sidebar Menu Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Sidebar Menu -->
+    <div class="sidebar-menu" id="sidebarMenu">
+        <div class="sidebar-header">
+            <h3>YAW ACADEMY Menu</h3>
+            <button class="sidebar-close" id="sidebarClose">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <ul>
+                <li><a href="index.html"><i class="fas fa-home"></i> Home</a></li>
+                <li><a href="about.html"><i class="fas fa-info-circle"></i> About Us</a></li>
+                <li><a href="levels.html"><i class="fas fa-graduation-cap"></i> School Levels</a></li>
+                <li><a href="history.html"><i class="fas fa-history"></i> School History</a></li>
+                <li><a href="ethics.html"><i class="fas fa-scale-balanced"></i> Code of Ethics</a></li>
+                <li><a href="careers.html"><i class="fas fa-briefcase"></i> Careers</a></li>
+                <li><a href="contact.html"><i class="fas fa-address-book"></i> Contact</a></li>
+                <li><a href="gallery.html" class="active"><i class="fas fa-images"></i> Gallery</a></li>
+                <li><a href="login.html"><i class="fas fa-sign-in-alt"></i> Portal Login</a></li>
+                <li><a href="apply.html"><i class="fas fa-edit"></i> Apply Now</a></li>
+            </ul>
+        </nav>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <main class="container">
+        <!-- PAGE TITLE -->
+        <section class="page-title">
+            <h1>School Photo Gallery</h1>
+            <p>Explore our vibrant school life through pictures of activities, events, and daily learning</p>
+        </section>
+
+        <!-- Introduction GIF -->
+      <!-- <div class="hero-gif" style="margin: 30px 0;">
+            <img src="images/photo_gallery_collection.gif" alt="School Gallery" class="animated-gif">
+            <p class="gif-caption">Capturing Moments of Learning & Growth</p>
+        </div>   -->
+
+        <!-- Gallery Navigation -->
+        <section class="gallery-navigation">
+            <h2><i class="fas fa-folders"></i> Browse Our Photo Albums</h2>
+            <div class="album-categories">
+                <button class="album-category active" data-category="all">All Albums</button>
+                <button class="album-category" data-category="campus">Campus Life</button>
+                <button class="album-category" data-category="academic">Academic Activities</button>
+                <button class="album-category" data-category="events">School Events</button>
+                <button class="album-category" data-category="sports">Sports & Games</button>
+                <button class="album-category" data-category="achievements">Achievements</button>
+            </div>
+        </section>
+
+        <!-- GALLERY ALBUMS -->
+        <div class="gallery-container">
+            <!-- Album 1: Campus & Facilities -->
+            <section class="gallery-album" data-category="campus">
+                <div class="album-header">
+                    <h2><i class="fas fa-school"></i> Campus & Facilities</h2>
+                    <p>Explore our beautiful campus and modern learning facilities</p>
+                </div>
+                
+                <div class="album-grid">
+                    <!-- Image 1 -->
+                    <div class="gallery-item">
+                        <div class="image-container">
+                            <img src="images/gallery/campus_main_building.jpg" alt="YAW ACADEMY Main Building" class="gallery-image" onerror="this.src='https://placehold.co/400x300/0066cc/ffffff?text=Main+Building'">
+                            <div class="image-overlay">
+                                <button class="view-image"><i class="fas fa-search-plus"></i></button>
+                            </div>
+                        </div>
+                        <div class="image-info">
+                            <h3>Main School Building</h3>
+                            <p>The iconic main building of YAW ACADEMY, housing classrooms and administrative offices</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Image 2 -->
+                    <div class="gallery-item">
+                        <div class="image-container">
+                            <img src="images/gallery/campus_science_lab.jpg" alt="Science Laboratory" class="gallery-image" onerror="this.src='https://placehold.co/400x300/4da6ff/ffffff?text=Science+Lab'">
+                            <div class="image-overlay">
+                                <button class="view-image"><i class="fas fa-search-plus"></i></button>
+                            </div>
+                        </div>
+                        <div class="image-info">
+                            <h3>Science Laboratory</h3>
+                            <p>Modern science lab where students conduct experiments and hands-on learning</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Image 3 -->
+                    <div class="gallery-item">
+                        <div class="image-container">
+                            <img src="images/gallery/campus_library.jpg" alt="School Library" class="gallery-image" onerror="this.src='https://placehold.co/400x300/0066cc/ffffff?text=Library'">
+                            <div class="image-overlay">
+                                <button class="view-image"><i class="fas fa-search-plus"></i></button>
+                            </div>
+                        </div>
+                        <div class="image-info">
+                            <h3>School Library</h3>
+                            <p>Our well-stocked library with reading areas for quiet study and research</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Image 4 -->
+                    <div class="gallery-item">
+                        <div class="image-container">
+                            <img src="images/gallery/campus_computer_lab.jpg" alt="Computer Laboratory" class="gallery-image" onerror="this.src='https://placehold.co/400x300/4da6ff/ffffff?text=Computer+Lab'">
+                            <div class="image-overlay">
+                                <button class="view-image"><i class="fas fa-search-plus"></i></button>
+                            </div>
+                        </div>
+                        <div class="image-info">
+                            <h3>Computer Laboratory</h3>
+                            <p>Technology hub equipped with modern computers for digital literacy</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Hidden Images (Expandable) -->
+                <div class="album-expandable">
+                    <div class="album-grid">
+                        <!-- Hidden Image 5 -->
+                        <div class="gallery-item">
+                            <div class="image-container">
+                                <img src="images/gallery/campus_playground.jpg" alt="School Playground" class="gallery-image" onerror="this.src='https://placehold.co/400x300/0066cc/ffffff?text=Playground'">
+                                <div class="image-overlay">
+                                    <button class="view-image"><i class="fas fa-search-plus"></i></button>
+                                </div>
+                            </div>
+                            <div class="image-info">
+                                <h3>Children's Playground</h3>
+                                <p>Safe and colorful playground for Pre-School and Lower Primary students</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Hidden Image 6 -->
+                        <div class="gallery-item">
+                            <div class="image-container">
+                                <img src="images/gallery/campus_art_room.jpg" alt="Art Room" class="gallery-image" onerror="this.src='https://placehold.co/400x300/4da6ff/ffffff?text=Art+Room'">
+                                <div class="image-overlay">
+                                    <button class="view-image"><i class="fas fa-search-plus"></i></button>
+                                </div>
+                            </div>
+                            <div class="image-info">
+                                <h3>Art & Creativity Room</h3>
+                                <p>Space for artistic expression with various materials and displays</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Hidden Image 7 -->
+                        <div class="gallery-item">
+                            <div class="image-container">
+                                <img src="images/gallery/campus_sports_field.jpg" alt="Sports Field" class="gallery-image" onerror="this.src='https://placehold.co/400x300/0066cc/ffffff?text=Sports+Field'">
+                                <div class="image-overlay">
+                                    <button class="view-image"><i class="fas fa-search-plus"></i></button>
+                                </div>
+                            </div>
+                            <div class="image-info">
+                                <h3>Sports Field</h3>
+                                <p>Multi-purpose field for football, athletics, and outdoor activities</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Hidden Image 8 -->
+                        <div class="gallery-item">
+                            <div class="image-container">
+                                <img src="images/gallery/campus_cafeteria.jpg" alt="School Cafeteria" class="gallery-image" onerror="this.src='https://placehold.co/400x300/4da6ff/ffffff?text=Cafeteria'">
+                                <div class="image-overlay">
+                                    <button class="view-image"><i class="fas fa-search-plus"></i></button>
+                                </div>
+                            </div>
+                            <div class="image-info">
+                                <h3>School Cafeteria</h3>
+                                <p>Clean dining area where students enjoy nutritious meals and snacks</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="album-footer">
+                    <button class="btn-view-more" data-album="campus">
+                        <span class="view-text">View More Campus Photos</span>
+                        <i class="fas fa-chevron-down view-icon"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Album 2: Academic Activities -->
+            <section class="gallery-album" data-category="academic">
+                <div class="album-header">
+                    <h2><i class="fas fa-book-open"></i> Academic Activities</h2>
+                    <p>Learning in action - Classroom activities and educational programs</p>
+                </div>
+                
+                <div class="album-grid">
+                    <!-- Image 1 -->
+                    <div class="gallery-item">
+                        <div class="image-container">
+                            <img src="images/gallery/academic_classroom_learning.jpg" alt="Classroom Learning" class="gallery-image" onerror="this.src='https://placehold.co/400x300/0066cc/ffffff?text=Classroom+Learning'">
+                            <div class="image-overlay">
+                                <button class="view-image"><i class="fas fa-search-plus"></i></button>
+                            </div>
+                        </div>
+                        <div class="image-info">
+                            <h3>Interactive Classroom</h3>
+                            <p>Students engaged in group discussion and collaborative learning</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Image 2 -->
+                    <div class="gallery-item">
+                        <div class="image-container">
+                            <img src="images/gallery/academic_science_experiment.jpg" alt="Science Experiment" class="gallery-image" onerror="this.src='https://placehold.co/400x300/4da6ff/ffffff?text=Science+Experiment'">
+                            <div class="image-overlay">
+                                <button class="view-image"><i class="fas fa-search-plus"></i></button>
+                            </div>
+                        </div>
+                        <div class="image-info">
+                            <h3>Science Practical Session</h3>
+                            <p>Hands-on experiment in the chemistry laboratory</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Image 3 -->
+                    <div class="gallery-item">
+                        <div class="image-container">
+                            <img src="images/gallery/academic_computer_class.jpg" alt="Computer Class" class="gallery-image" onerror="this.src='https://placehold.co/400x300/0066cc/ffffff?text=Computer+Class'">
+                            <div class="image-overlay">
+                                <button class="view-image"><i class="fas fa-search-plus"></i></button>
+                            </div>
+                        </div>
+                        <div class="image-info">
+                            <h3>ICT Learning</h3>
+                            <p>Students developing digital skills in computer class</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Image 4 -->
+                    <div class="gallery-item">
+                        <div class="image-container">
+                            <img src="images/gallery/academic_library_reading.jpg" alt="Library Reading" class="gallery-image" onerror="this.src='https://placehold.co/400x300/4da6ff/ffffff?text=Library+Reading'">
+                            <div class="image-overlay">
+                                <button class="view-image"><i class="fas fa-search-plus"></i></button>
+                            </div>
+                        </div>
+                        <div class="image-info">
+                            <h3>Reading Time</h3>
+                            <p>Quiet reading session in our well-stocked library</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Hidden Images (Expandable) -->
+                <div class="album-expandable">
+                    <div class="album-grid">
+                        <!-- Hidden Image 5 -->
+                        <div class="gallery-item">
+                            <div class="image-container">
+                                <img src="images/gallery/academic_math_class.jpg" alt="Mathematics Class" class="gallery-image" onerror="this.src='https://placehold.co/400x300/0066cc/ffffff?text=Math+Class'">
+                                <div class="image-overlay">
+                                    <button class="view-image"><i class="fas fa-search-plus"></i></button>
+                                </div>
+                            </div>
+                            <div class="image-info">
+                                <h3>Mathematics Session</h3>
+                                <p>Solving complex problems with teacher guidance</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Hidden Image 6 -->
+                        <div class="gallery-item">
+                            <div class="image-container">
+                                <img src="images/gallery/academic_english_lesson.jpg" alt="English Lesson" class="gallery-image" onerror="this.src='https://placehold.co/400x300/4da6ff/ffffff?text=English+Lesson'">
+                                <div class="image-overlay">
+                                    <button class="view-image"><i class="fas fa-search-plus"></i></button>
+                                </div>
+                            </div>
+                            <div class="image-info">
+                                <h3>English Language Class</h3>
+                                <p>Developing communication and writing skills</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="album-footer">
+                    <button class="btn-view-more" data-album="academic">
+                        <span class="view-text">View More Academic Photos</span>
+                        <i class="fas fa-chevron-down view-icon"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Album 3: School Events -->
+            <section class="gallery-album" data-category="events">
+                <div class="album-header">
+                    <h2><i class="fas fa-calendar-alt"></i> School Events</h2>
+                    <p>Memorable events, celebrations, and special occasions</p>
+                </div>
+                
+                <div class="album-grid">
+                    <!-- Image 1 -->
+                    <div class="gallery-item">
+                        <div class="image-container">
+                            <img src="images/gallery/events_graduation.jpg" alt="Graduation Ceremony" class="gallery-image" onerror="this.src='https://placehold.co/400x300/0066cc/ffffff?text=Graduation'">
+                            <div class="image-overlay">
+                                <button class="view-image"><i class="fas fa-search-plus"></i></button>
+                            </div>
+                        </div>
+                        <div class="image-info">
+                            <h3>Graduation Ceremony</h3>
+                            <p>JHS graduates celebrating their achievements</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Image 2 -->
+                    <div class="gallery-item">
+                        <div class="image-container">
+                            <img src="images/gallery/events_sports_day.jpg" alt="Sports Day" class="gallery-image" onerror="this.src='https://placehold.co/400x300/4da6ff/ffffff?text=Sports+Day'">
+                            <div class="image-overlay">
+                                <button class="view-image"><i class="fas fa-search-plus"></i></button>
+                            </div>
+                        </div>
+                        <div class="image-info">
+                            <h3>Annual Sports Day</h3>
+                            <p>Colorful opening ceremony of inter-house sports competition</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Image 3 -->
+                    <div class="gallery-item">
+                        <div class="image-container">
+                            <img src="images/gallery/events_parents_meeting.jpg" alt="Parents Meeting" class="gallery-image" onerror="this.src='https://placehold.co/400x300/0066cc/ffffff?text=Parents+Meeting'">
+                            <div class="image-overlay">
+                                <button class="view-image"><i class="fas fa-search-plus"></i></button>
+                            </div>
+                        </div>
+                        <div class="image-info">
+                            <h3>Parent-Teacher Conference</h3>
+                            <p>Parents meeting teachers to discuss student progress</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Image 4 -->
+                    <div class="gallery-item">
+                        <div class="image-container">
+                            <img src="images/gallery/events_cultural_day.jpg" alt="Cultural Day" class="gallery-image" onerror="this.src='https://placehold.co/400x300/4da6ff/ffffff?text=Cultural+Day'">
+                            <div class="image-overlay">
+                                <button class="view-image"><i class="fas fa-search-plus"></i></button>
+                            </div>
+                        </div>
+                        <div class="image-info">
+                            <h3>Cultural Day Celebration</h3>
+                            <p>Students showcasing traditional dances and costumes</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Hidden Images (Expandable) -->
+                <div class="album-expandable">
+                    <div class="album-grid">
+                        <!-- Hidden Image 5 -->
+                        <div class="gallery-item">
+                            <div class="image-container">
+                                <img src="images/gallery/events_science_fair.jpg" alt="Science Fair" class="gallery-image" onerror="this.src='https://placehold.co/400x300/0066cc/ffffff?text=Science+Fair'">
+                                <div class="image-overlay">
+                                    <button class="view-image"><i class="fas fa-search-plus"></i></button>
+                                </div>
+                            </div>
+                            <div class="image-info">
+                                <h3>Science & Technology Fair</h3>
+                                <p>Students presenting innovative projects and experiments</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Hidden Image 6 -->
+                        <div class="gallery-item">
+                            <div class="image-container">
+                                <img src="images/gallery/events_prize_giving.jpg" alt="Prize Giving Day" class="gallery-image" onerror="this.src='https://placehold.co/400x300/4da6ff/ffffff?text=Prize+Day'">
+                                <div class="image-overlay">
+                                    <button class="view-image"><i class="fas fa-search-plus"></i></button>
+                                </div>
+                            </div>
+                            <div class="image-info">
+                                <h3>Prize Giving Day</h3>
+                                <p>Award ceremony for academic excellence and achievements</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="album-footer">
+                    <button class="btn-view-more" data-album="events">
+                        <span class="view-text">View More Event Photos</span>
+                        <i class="fas fa-chevron-down view-icon"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Album 4: Sports & Games -->
+            <section class="gallery-album" data-category="sports">
+                <div class="album-header">
+                    <h2><i class="fas fa-futbol"></i> Sports & Games</h2>
+                    <p>Physical activities, competitions, and team sports</p>
+                </div>
+                
+                <div class="album-grid">
+                    <!-- Image 1 -->
+                    <div class="gallery-item">
+                        <div class="image-container">
+                            <img src="images/gallery/sports_football_match.jpg" alt="Football Match" class="gallery-image" onerror="this.src='https://placehold.co/400x300/0066cc/ffffff?text=Football+Match'">
+                            <div class="image-overlay">
+                                <button class="view-image"><i class="fas fa-search-plus"></i></button>
+                            </div>
+                        </div>
+                        <div class="image-info">
+                            <h3>Inter-House Football</h3>
+                            <p>Exciting football match between school houses</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Image 2 -->
+                    <div class="gallery-item">
+                        <div class="image-container">
+                            <img src="images/gallery/sports_athletics.jpg" alt="Athletics Competition" class="gallery-image" onerror="this.src='https://placehold.co/400x300/4da6ff/ffffff?text=Athletics'">
+                            <div class="image-overlay">
+                                <button class="view-image"><i class="fas fa-search-plus"></i></button>
+                            </div>
+                        </div>
+                        <div class="image-info">
+                            <h3>Athletics Competition</h3>
+                            <p>Students competing in track and field events</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Image 3 -->
+                    <div class="gallery-item">
+                        <div class="image-container">
+                            <img src="images/gallery/sports_marching_band.jpg" alt="Marching Band" class="gallery-image" onerror="this.src='https://placehold.co/400x300/0066cc/ffffff?text=Marching+Band'">
+                            <div class="image-overlay">
+                                <button class="view-image"><i class="fas fa-search-plus"></i></button>
+                            </div>
+                        </div>
+                        <div class="image-info">
+                            <h3>School Marching Band</h3>
+                            <p>Band performance during sports day opening</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Image 4 -->
+                    <div class="gallery-item">
+                        <div class="image-container">
+                            <img src="images/gallery/sports_table_tennis.jpg" alt="Table Tennis" class="gallery-image" onerror="this.src='https://placehold.co/400x300/4da6ff/ffffff?text=Table+Tennis'">
+                                <div class="image-overlay">
+                                <button class="view-image"><i class="fas fa-search-plus"></i></button>
+                            </div>
+                        </div>
+                        <div class="image-info">
+                            <h3>Table Tennis</h3>
+                            <p>Indoor games promoting coordination and focus</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Hidden Images (Expandable) -->
+                <div class="album-expandable">
+                    <div class="album-grid">
+                        <!-- Hidden Image 5 -->
+                        <div class="gallery-item">
+                            <div class="image-container">
+                                <img src="images/gallery/sports_basketball.jpg" alt="Basketball" class="gallery-image" onerror="this.src='https://placehold.co/400x300/0066cc/ffffff?text=Basketball'">
+                                <div class="image-overlay">
+                                    <button class="view-image"><i class="fas fa-search-plus"></i></button>
+                                </div>
+                            </div>
+                            <div class="image-info">
+                                <h3>Basketball Team</h3>
+                                <p>School basketball team during practice session</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="album-footer">
+                    <button class="btn-view-more" data-album="sports">
+                        <span class="view-text">View More Sports Photos</span>
+                        <i class="fas fa-chevron-down view-icon"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Album 5: Achievements -->
+            <section class="gallery-album" data-category="achievements">
+                <div class="album-header">
+                    <h2><i class="fas fa-trophy"></i> Achievements & Awards</h2>
+                    <p>Celebrating our students' successes and school accomplishments</p>
+                </div>
+                
+                <div class="album-grid">
+                    <!-- Image 1 -->
+                    <div class="gallery-item">
+                        <div class="image-container">
+                            <img src="images/gallery/achievements_bece_results.jpg" alt="BECE Results" class="gallery-image" onerror="this.src='https://placehold.co/400x300/0066cc/ffffff?text=BECE+Results'">
+                            <div class="image-overlay">
+                                <button class="view-image"><i class="fas fa-search-plus"></i></button>
+                            </div>
+                        </div>
+                        <div class="image-info">
+                            <h3>BECE Excellence</h3>
+                            <p>Celebrating outstanding BECE results with top performers</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Image 2 -->
+                    <div class="gallery-item">
+                        <div class="image-container">
+                            <img src="images/gallery/achievements_competition_winners.jpg" alt="Competition Winners" class="gallery-image" onerror="this.src='https://placehold.co/400x300/4da6ff/ffffff?text=Competition+Winners'">
+                            <div class="image-overlay">
+                                <button class="view-image"><i class="fas fa-search-plus"></i></button>
+                            </div>
+                        </div>
+                        <div class="image-info">
+                            <h3>Math Competition Champions</h3>
+                            <p>Students receiving awards in regional mathematics competition</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Image 3 -->
+                    <div class="gallery-item">
+                        <div class="image-container">
+                            <img src="images/gallery/achievements_science_project_award.jpg" alt="Science Project Award" class="gallery-image" onerror="this.src='https://placehold.co/400x300/0066cc/ffffff?text=Science+Award'">
+                            <div class="image-overlay">
+                                <button class="view-image"><i class="fas fa-search-plus"></i></button>
+                            </div>
+                        </div>
+                        <div class="image-info">
+                            <h3>Science Project Award</h3>
+                            <p>Innovative science project recognized at national level</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Image 4 -->
+                    <div class="gallery-item">
+                        <div class="image-container">
+                            <img src="images/gallery/achievements_perfect_attendance.jpg" alt="Perfect Attendance" class="gallery-image" onerror="this.src='https://placehold.co/400x300/4da6ff/ffffff?text=Attendance+Award'">
+                            <div class="image-overlay">
+                                <button class="view-image"><i class="fas fa-search-plus"></i></button>
+                            </div>
+                        </div>
+                        <div class="image-info">
+                            <h3>Perfect Attendance Awards</h3>
+                            <p>Recognizing students with 100% attendance record</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- No hidden images for this album -->
+                <div class="album-expandable" style="display: none;"></div>
+                
+                <div class="album-footer">
+                    <button class="btn-view-more" data-album="achievements" disabled>
+                        <span class="view-text">All Photos Displayed</span>
+                        <i class="fas fa-check view-icon"></i>
+                    </button>
+                </div>
+            </section>
+        </div>
+
+        <!-- Image Modal -->
+        <div class="image-modal" id="imageModal">
+            <div class="modal-content">
+                <button class="modal-close" id="modalClose">&times;</button>
+                <div class="modal-image-container">
+                    <img id="modalImage" src="" alt="Gallery Image">
+                </div>
+                <div class="modal-info">
+                    <h3 id="modalTitle"></h3>
+                    <p id="modalDescription"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Gallery Instructions -->
+        <section class="ethics-section" style="background-color: var(--light-blue); border-left: 5px solid var(--bright-blue); margin-top: 40px;">
+            <h2><i class="fas fa-question-circle"></i> How to Add Your Photos</h2>
+            
+            <div class="faq-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-top: 25px;">
+                <div class="faq-item">
+                    <h4><i class="fas fa-folder"></i> Folder Structure</h4>
+                    <p>Place your images in: <code>images/gallery/</code></p>
+                    <p>Example: <code>images/gallery/graduation.jpg</code></p>
+                    <p>Use descriptive names: <code>science-fair-2024.jpg</code></p>
+                </div>
+                
+                <div class="faq-item">
+                    <h4><i class="fas fa-image"></i> Image Requirements</h4>
+                    <p><strong>Format:</strong> JPG or PNG</p>
+                    <p><strong>Size:</strong> 800×600px or larger</p>
+                    <p><strong>Quality:</strong> Clear, well-lit photos</p>
+                    <p><strong>Orientation:</strong> Landscape works best</p>
+                </div>
+                
+                <div class="faq-item">
+                    <h4><i class="fas fa-code"></i> Adding New Albums</h4>
+                    <p>Copy an existing album section in the HTML</p>
+                    <p>Update album title, description, and image paths</p>
+                    <p>Add your image filenames to the <code>src</code> attributes</p>
+                </div>
+            </div>
+            
+            <div style="text-align: center; margin-top: 30px;">
+                <a href="contact.html" class="btn-outline">Share Your Photos With Us</a>
+                <a href="apply.html" class="btn-secondary">Apply to Join Our School</a>
+                <a href="about.html" class="btn-primary">Learn More About Us</a>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <div id="footer"></div>
+
+    <!-- JavaScript -->
+    <script src="js/auth.js"></script>
+    
+    <!-- Gallery JavaScript -->
+    <script>
+        // Gallery functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize gallery after page loads
+            setTimeout(initializeGallery, 100);
+            
+            function initializeGallery() {
+                // Make all albums visible with animation
+                const albums = document.querySelectorAll('.gallery-album');
+                albums.forEach((album, index) => {
+                    setTimeout(() => {
+                        album.classList.add('visible');
+                    }, index * 100);
+                });
+                
+                // Make gallery container visible
+                const galleryContainer = document.querySelector('.gallery-container');
+                if (galleryContainer) {
+                    galleryContainer.style.opacity = '1';
+                }
+                
+                // Load images with proper handling
+                loadImagesSequentially();
+                
+                // Initialize all gallery functionality
+                initGalleryFeatures();
+            }
+            
+            function loadImagesSequentially() {
+                const images = document.querySelectorAll('.gallery-image');
+                let loadedCount = 0;
+                
+                images.forEach(img => {
+                    // Check if image is already loaded
+                    if (img.complete) {
+                        img.classList.add('loaded');
+                        loadedCount++;
+                        checkAllImagesLoaded(loadedCount, images.length);
+                    } else {
+                        // Load image with error handling
+                        img.addEventListener('load', function() {
+                            this.classList.add('loaded');
+                            loadedCount++;
+                            checkAllImagesLoaded(loadedCount, images.length);
+                            
+                            // Force layout recalculation after each image loads
+                            if (loadedCount % 2 === 0) {
+                                requestAnimationFrame(() => {
+                                    document.querySelectorAll('.album-grid').forEach(grid => {
+                                        grid.style.display = 'grid';
+                                    });
+                                });
+                            }
+                        });
+                        
+                        img.addEventListener('error', function() {
+                            // Image failed to load, mark as loaded anyway
+                            this.classList.add('loaded');
+                            loadedCount++;
+                            checkAllImagesLoaded(loadedCount, images.length);
+                        });
+                    }
+                });
+                
+                // If no images or all are already loaded
+                if (images.length === 0 || loadedCount === images.length) {
+                    checkAllImagesLoaded(loadedCount, images.length);
+                }
+            }
+            
+            function checkAllImagesLoaded(loaded, total) {
+                if (loaded === total) {
+                    // All images loaded, finalize layout
+                    setTimeout(() => {
+                        finalizeGalleryLayout();
+                    }, 300);
+                }
+            }
+            
+            function finalizeGalleryLayout() {
+                // Force CSS Grid to recalculate
+                document.querySelectorAll('.album-grid').forEach(grid => {
+                    // Trigger reflow
+                    grid.style.display = 'none';
+                    void grid.offsetWidth; // Force reflow
+                    grid.style.display = 'grid';
+                });
+                
+                // Make sure all albums are properly displayed
+                document.querySelectorAll('.gallery-album').forEach(album => {
+                    album.style.opacity = '1';
+                    album.style.transform = 'translateY(0)';
+                });
+            }
+            
+            function initGalleryFeatures() {
+                // Album Filtering
+                const categoryButtons = document.querySelectorAll('.album-category');
+                const albums = document.querySelectorAll('.gallery-album');
+                
+                categoryButtons.forEach(button => {
+                    button.addEventListener('click', function() {
+                        // Update active button
+                        categoryButtons.forEach(btn => btn.classList.remove('active'));
+                        this.classList.add('active');
+                        
+                        const category = this.getAttribute('data-category');
+                        
+                        if (category === 'all') {
+                            // Show all albums
+                            albums.forEach(album => {
+                                album.style.display = 'block';
+                            });
+                            
+                            // Scroll to top of gallery container
+                            setTimeout(() => {
+                                const galleryContainer = document.querySelector('.gallery-container');
+                                galleryContainer.scrollIntoView({
+                                    behavior: 'smooth',
+                                    block: 'start'
+                                });
+                            }, 100);
+                            
+                        } else {
+                            // Hide all albums first
+                            albums.forEach(album => {
+                                album.style.display = 'none';
+                            });
+                            
+                            // Show only albums of selected category
+                            const targetAlbums = document.querySelectorAll(`.gallery-album[data-category="${category}"]`);
+                            
+                            targetAlbums.forEach(album => {
+                                album.style.display = 'block';
+                                
+                                // Recalculate layout after showing
+                                setTimeout(() => {
+                                    forceGridRecalculation(album);
+                                }, 50);
+                            });
+                            
+                            // Scroll to the first album of the selected category
+                            setTimeout(() => {
+                                if (targetAlbums.length > 0) {
+                                    targetAlbums[0].scrollIntoView({
+                                        behavior: 'smooth',
+                                        block: 'start'
+                                    });
+                                }
+                            }, 150);
+                        }
+                    });
+                });
+                
+                // View More functionality
+                const viewMoreButtons = document.querySelectorAll('.btn-view-more');
+                
+                viewMoreButtons.forEach(button => {
+                    if (!button.disabled) {
+                        button.addEventListener('click', function() {
+                            const album = this.getAttribute('data-album');
+                            const expandableSection = this.closest('.gallery-album').querySelector('.album-expandable');
+                            const viewText = this.querySelector('.view-text');
+                            const viewIcon = this.querySelector('.view-icon');
+                            
+                            if (expandableSection.classList.contains('visible')) {
+                                // Hide extra images
+                                expandableSection.classList.remove('visible');
+                                viewText.textContent = 'View More ' + getCategoryName(album) + ' Photos';
+                                viewIcon.className = 'fas fa-chevron-down view-icon';
+                                this.classList.remove('expanded');
+                            } else {
+                                // Show extra images
+                                expandableSection.classList.add('visible');
+                                viewText.textContent = 'View Less Photos';
+                                viewIcon.className = 'fas fa-chevron-up view-icon';
+                                this.classList.add('expanded');
+                                
+                                // Load any images in expandable section
+                                setTimeout(() => {
+                                    loadExpandableImages(expandableSection);
+                                    // Recalculate layout after expansion
+                                    setTimeout(() => {
+                                        forceGridRecalculation(expandableSection.closest('.gallery-album'));
+                                    }, 100);
+                                }, 50);
+                                
+                                // Smooth scroll to show more content
+                                setTimeout(() => {
+                                    expandableSection.scrollIntoView({
+                                        behavior: 'smooth',
+                                        block: 'nearest'
+                                    });
+                                }, 300);
+                            }
+                        });
+                    }
+                });
+                
+                // Image Modal functionality
+                const viewImageButtons = document.querySelectorAll('.view-image');
+                const imageModal = document.getElementById('imageModal');
+                const modalClose = document.getElementById('modalClose');
+                const modalImage = document.getElementById('modalImage');
+                const modalTitle = document.getElementById('modalTitle');
+                const modalDescription = document.getElementById('modalDescription');
+                
+                viewImageButtons.forEach(button => {
+                    button.addEventListener('click', function() {
+                        const galleryItem = this.closest('.gallery-item');
+                        const imageSrc = galleryItem.querySelector('.gallery-image').src;
+                        const imageAlt = galleryItem.querySelector('.gallery-image').alt;
+                        const title = galleryItem.querySelector('.image-info h3').textContent;
+                        const description = galleryItem.querySelector('.image-info p').textContent;
+                        
+                        modalImage.src = imageSrc;
+                        modalImage.alt = imageAlt;
+                        modalTitle.textContent = title;
+                        modalDescription.textContent = description;
+                        
+                        imageModal.style.display = 'flex';
+                        document.body.style.overflow = 'hidden';
+                    });
+                });
+                
+                // Close modal
+                modalClose.addEventListener('click', function() {
+                    imageModal.style.display = 'none';
+                    document.body.style.overflow = '';
+                });
+                
+                // Close modal when clicking outside
+                imageModal.addEventListener('click', function(e) {
+                    if (e.target === imageModal) {
+                        imageModal.style.display = 'none';
+                        document.body.style.overflow = '';
+                    }
+                });
+                
+                // Close modal with Escape key
+                document.addEventListener('keydown', function(e) {
+                    if (e.key === 'Escape' && imageModal.style.display === 'flex') {
+                        imageModal.style.display = 'none';
+                        document.body.style.overflow = '';
+                    }
+                });
+                
+                // Helper function to get category name
+                function getCategoryName(category) {
+                    const categories = {
+                        'campus': 'Campus',
+                        'academic': 'Academic',
+                        'events': 'Event',
+                        'sports': 'Sports',
+                        'achievements': 'Achievement'
+                    };
+                    return categories[category] || '';
+                }
+                
+                // Helper function to force grid recalculation
+                function forceGridRecalculation(albumElement) {
+                    const grids = albumElement.querySelectorAll('.album-grid');
+                    grids.forEach(grid => {
+                        // Trigger reflow
+                        grid.style.display = 'none';
+                        void grid.offsetWidth; // Force reflow
+                        grid.style.display = 'grid';
+                    });
+                }
+                
+                // Helper function to load images in expandable sections
+                function loadExpandableImages(expandableSection) {
+                    const images = expandableSection.querySelectorAll('.gallery-image');
+                    images.forEach(img => {
+                        if (!img.classList.contains('loaded')) {
+                            // Create a new image to force load
+                            const newImg = new Image();
+                            newImg.src = img.src;
+                            newImg.onload = function() {
+                                img.classList.add('loaded');
+                            };
+                            newImg.onerror = function() {
+                                img.classList.add('loaded');
+                            };
+                        }
+                    });
+                }
+                
+                // Check if images exist, otherwise use placeholders
+                const galleryImages = document.querySelectorAll('.gallery-image');
+                galleryImages.forEach(img => {
+                    img.addEventListener('error', function() {
+                        console.log('Image not found: ' + this.src);
+                        // Keep the placeholder that's already shown
+                    });
+                });
+                
+                // Force initial layout calculation
+                setTimeout(() => {
+                    albums.forEach(album => {
+                        forceGridRecalculation(album);
+                    });
+                }, 500);
+            }
+            
+            // Handle window resize
+            let resizeTimeout;
+            window.addEventListener('resize', function() {
+                clearTimeout(resizeTimeout);
+                resizeTimeout = setTimeout(() => {
+                    document.querySelectorAll('.gallery-album').forEach(album => {
+                        forceGridRecalculation(album);
+                    });
+                }, 250);
+            });
+        });
+    </script>
+    
+    <!-- Hamburger Menu JavaScript -->
+    <script>
+        // Hamburger menu functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const menuToggle = document.getElementById('menuToggle');
+            const menuIcon = document.getElementById('menuIcon');
+            const sidebarMenu = document.getElementById('sidebarMenu');
+            const sidebarOverlay = document.getElementById('sidebarOverlay');
+            const sidebarClose = document.getElementById('sidebarClose');
+            
+            // Open sidebar menu
+            menuToggle.addEventListener('click', function() {
+                sidebarMenu.classList.add('open');
+                sidebarOverlay.style.display = 'block';
+                menuIcon.classList.remove('fa-bars');
+                menuIcon.classList.add('fa-times');
+                document.body.style.overflow = 'hidden';
+            });
+            
+            // Close sidebar menu with X button
+            sidebarClose.addEventListener('click', function() {
+                closeSidebar();
+            });
+            
+            // Close sidebar menu with overlay click
+            sidebarOverlay.addEventListener('click', function() {
+                closeSidebar();
+            });
+            
+            // Close sidebar with Escape key
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    closeSidebar();
+                }
+            });
+            
+            // Close sidebar function
+            function closeSidebar() {
+                sidebarMenu.classList.remove('open');
+                sidebarOverlay.style.display = 'none';
+                menuIcon.classList.remove('fa-times');
+                menuIcon.classList.add('fa-bars');
+                document.body.style.overflow = '';
+            }
+            
+            // Set active link in sidebar
+            const currentPage = window.location.pathname.split('/').pop();
+            const sidebarLinks = document.querySelectorAll('.sidebar-nav a');
+            
+            sidebarLinks.forEach(link => {
+                const linkPage = link.getAttribute('href');
+                if (linkPage === currentPage) {
+                    link.classList.add('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

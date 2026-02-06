@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YAW ACADEMY | Portal Login</title>
+            <!-- Add "css/" before each filename -->
+    <link rel="stylesheet" href="css/layout-components.css">
+    <link rel="stylesheet" href="css/pages-content.css">
+    <link rel="stylesheet" href="css/login-dashboard.css">
+    <link rel="stylesheet" href="css/results-reportcards.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
+</head>
+<body>
+    <!-- HEADER & NAVIGATION -->
+    <header class="main-header">
+        <div class="container header-container">
+            <!-- Logo Area -->
+            <div class="logo-area">
+                <img src="images/logo.png" alt="YAW ACADEMY Logo" class="logo">
+                <div class="logo-text">
+                    <h1>YAW ACADEMY</h1>
+                    <p class="motto">Knowledge, Excellence, Integrity</p>
+                </div>
+            </div>
+
+            <!-- Navigation Menu -->
+            <nav class="main-nav" id="mainNav">
+                <ul>
+                    <!-- Navigation links only - No Login or Apply Now on login page -->
+                    <li><a href="index.html"><i class="fas fa-home"></i> Home</a></li>
+                    <li><a href="about.html"><i class="fas fa-info-circle"></i> About Us</a></li>
+                    <li><a href="levels.html"><i class="fas fa-graduation-cap"></i> School Levels</a></li>
+                    <li><a href="history.html"><i class="fas fa-history"></i> History</a></li>
+                    <li><a href="ethics.html"><i class="fas fa-scale-balanced"></i> Code of Ethics</a></li>
+                    <li><a href="careers.html"><i class="fas fa-briefcase"></i> Careers</a></li>
+                    <li><a href="contact.html"><i class="fas fa-address-book"></i> Contact</a></li>
+                    <li><a href="gallery.html"><i class="fas fa-images"></i> Gallery</a></li>
+                </ul>
+            </nav>
+            
+            <!-- Hamburger Menu Button -->
+            <button class="menu-toggle" id="menuToggle">
+                <i class="fas fa-bars" id="menuIcon"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Sidebar Menu Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Sidebar Menu -->
+    <div class="sidebar-menu" id="sidebarMenu">
+        <div class="sidebar-header">
+            <h3>YAW ACADEMY Menu</h3>
+            <button class="sidebar-close" id="sidebarClose">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <ul>
+                <li><a href="index.html"><i class="fas fa-home"></i> Home</a></li>
+                <li><a href="about.html"><i class="fas fa-info-circle"></i> About Us</a></li>
+                <li><a href="levels.html"><i class="fas fa-graduation-cap"></i> School Levels</a></li>
+                <li><a href="history.html"><i class="fas fa-history"></i> School History</a></li>
+                <li><a href="ethics.html"><i class="fas fa-scale-balanced"></i> Code of Ethics</a></li>
+                <li><a href="careers.html"><i class="fas fa-briefcase"></i> Careers</a></li>
+                <li><a href="contact.html"><i class="fas fa-address-book"></i> Contact</a></li>
+                <li><a href="gallery.html"><i class="fas fa-images"></i> Gallery</a></li>
+            </ul>
+        </nav>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <main class="container">
+        <!-- Messages Container for errors/success -->
+        <div id="messages"></div>
+
+        <!-- LOGIN SECTION -->
+        <section class="login-section">
+            <div class="login-container">
+                <!-- Left: Login Form -->
+                <div class="login-form-container">
+                    <h1><i class="fas fa-sign-in-alt"></i> Portal Login</h1>
+                    <p class="login-subtitle">Select your role and enter your credentials to access your dashboard.</p>
+                    
+                    <!-- Role Selection -->
+                    <div class="role-selection">
+                        <div class="role-tabs">
+                            <button class="role-tab active" data-role="student">
+                                <i class="fas fa-user-graduate"></i>
+                                <span>Student / Parent</span>
+                            </button>
+                            <button class="role-tab" data-role="teacher">
+                                <i class="fas fa-chalkboard-teacher"></i>
+                                <span>Teacher</span>
+                            </button>
+                            <button class="role-tab" data-role="admin">
+                                <i class="fas fa-user-shield"></i>
+                                <span>Administrator</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Login Form -->
+                    <form id="loginForm" class="login-form">
+                        <!-- Email Input -->
+                        <div class="form-group">
+                            <label for="loginEmail"><i class="fas fa-envelope"></i> Email Address</label>
+                            <input type="email" id="loginEmail" required placeholder="Enter your registered email">
+                        </div>
+                        
+                        <!-- Password Input -->
+                        <div class="form-group">
+                            <label for="loginPassword"><i class="fas fa-lock"></i> Password</label>
+                            <div class="password-container">
+                                <input type="password" id="loginPassword" required placeholder="Enter your password">
+                                <button type="button" id="togglePassword" class="toggle-password">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Remember Me & Forgot Password -->
+                        <div class="login-options">
+                            <div class="remember-me">
+                                <input type="checkbox" id="rememberMe">
+                                <label for="rememberMe">Remember me</label>
+                            </div>
+                            <a href="#" id="forgotPasswordLink">Forgot Password?</a>
+                        </div>
+                        
+                        <!-- Submit Button -->
+                        <button type="submit" class="btn-primary btn-login">
+                            <i class="fas fa-sign-in-alt"></i> <span class="btn-text">Login to Portal</span>
+                        </button>
+                        <!-- Login Status -->
+                        <div id="loginStatus" class="login-status"></div>
+                    </form>
+                    
+                    <!-- Forgot Password Form (Hidden by Default) -->
+                    <form id="forgotPasswordForm" class="login-form" style="display: none;">
+                        <h3><i class="fas fa-key"></i> Reset Password</h3>
+                        <p>Enter your email address and we'll send you a password reset link.</p>
+                        <p class="small-text"><i class="fas fa-info-circle"></i> Check your email inbox and spam folder.</p>
+                        
+                        <div class="form-group">
+                            <label for="resetEmail"><i class="fas fa-envelope"></i> Email Address</label>
+                            <input type="email" id="resetEmail" required placeholder="Enter your registered email">
+                        </div>
+                        
+                        <div class="form-buttons">
+                            <button type="submit" class="btn-primary">
+                                <i class="fas fa-paper-plane"></i> Send Reset Link
+                            </button>
+                            <button type="button" id="backToLogin" class="btn-outline">
+                                <i class="fas fa-arrow-left"></i> Back to Login
+                            </button>
+                        </div>
+                        
+                        <div id="resetStatus" class="login-status"></div>
+                    </form>
+                    
+                    <!-- Collapsible Help & Info Section -->
+                    <div class="collapsible-help">
+                        <button class="collapsible-toggle" id="helpToggle">
+                            <i class="fas fa-question-circle"></i>
+                            <span>Need help with login or password reset?</span>
+                            <i class="fas fa-chevron-down toggle-icon"></i>
+                        </button>
+                        
+                        <div class="collapsible-content" id="helpContent">
+                            <!-- Login Help -->
+                            <div class="login-help">
+                                <h4><i class="fas fa-life-ring"></i> Login Assistance</h4>
+                                <p><strong>Students/Parents:</strong> Use the email and password provided by the school.</p>
+                                <p><strong>Teachers/Staff:</strong> Contact the administrator if you haven't received login credentials.</p>
+                                <p><strong>First time?</strong> Your account is created by the administrator.</p>
+                                <p><strong>Forgot Password?</strong> Click "Forgot Password" above. You'll receive an email to reset it.</p>
+                            </div>
+                            
+                            <!-- Portal Info Cards (Moved here from right column) -->
+                            <div class="portal-info-cards">
+                                <div class="info-card">
+                                    <i class="fas fa-user-graduate"></i>
+                                    <h3>Student Portal</h3>
+                                    <ul>
+                                        <li><i class="fas fa-check"></i> View academic results</li>
+                                        <li><i class="fas fa-check"></i> Check progress reports</li>
+                                        <li><i class="fas fa-check"></i> Update personal profile</li>
+                                        <li><i class="fas fa-check"></i> View announcements</li>
+                                    </ul>
+                                </div>
+                                
+                                <div class="info-card">
+                                    <i class="fas fa-chalkboard-teacher"></i>
+                                    <h3>Teacher Portal</h3>
+                                    <ul>
+                                        <li><i class="fas fa-check"></i> Enter student results</li>
+                                        <li><i class="fas fa-check"></i> View class lists</li>
+                                        <li><i class="fas fa-check"></i> Submit remarks</li>
+                                        <li><i class="fas fa-check"></i> Track attendance</li>
+                                    </ul>
+                                </div>
+                                
+                                <div class="info-card">
+                                    <i class="fas fa-user-shield"></i>
+                                    <h3>Admin Portal</h3>
+                                    <ul>
+                                        <li><i class="fas fa-check"></i> Manage all users</li>
+                                        <li><i class="fas fa-check"></i> Post announcements</li>
+                                        <li><i class="fas fa-check"></i> Monitor reports</li>
+                                        <li><i class="fas fa-check"></i> Upload gallery</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            
+                            <!-- Password Reset Info -->
+                            <div class="security-notice">
+                                <div class="notice-content">
+                                    <i class="fas fa-key"></i>
+                                    <div>
+                                        <h3><i class="fas fa-unlock-alt"></i> Password Reset Process</h3>
+                                        <p><strong>How it works:</strong> Enter your email → Check your inbox → Click the reset link → Create a new password → Login with new password.</p>
+                                        <p class="small-note"><i class="fas fa-lightbulb"></i> The reset link expires in 1 hour. If you don't see the email, check your spam folder.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER (Simplified) -->
+    <footer class="main-footer">
+        <div class="container">
+            <div class="footer-bottom">
+                <p>&copy; <span id="currentYear"></span> YAW ACADEMY. All rights reserved. | <a href="index.html">Home</a> | <a href="#">Privacy Policy</a> | <a href="#">Terms of Use</a></p>
+                <p class="footer-note"><i class="fas fa-lock"></i> Secure Login System | Powered by Firebase</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="js/auth.js"></script>
+    <script src="js/utils.js"></script>
+    
+    <!-- Hamburger Menu JavaScript -->
+    <script>
+        // Hamburger menu functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const menuToggle = document.getElementById('menuToggle');
+            const menuIcon = document.getElementById('menuIcon');
+            const sidebarMenu = document.getElementById('sidebarMenu');
+            const sidebarOverlay = document.getElementById('sidebarOverlay');
+            const sidebarClose = document.getElementById('sidebarClose');
+            
+            // Open sidebar menu
+            menuToggle.addEventListener('click', function() {
+                sidebarMenu.classList.add('open');
+                sidebarOverlay.style.display = 'block';
+                menuIcon.classList.remove('fa-bars');
+                menuIcon.classList.add('fa-times');
+                document.body.style.overflow = 'hidden'; // Prevent scrolling
+            });
+            
+            // Close sidebar menu with X button
+            sidebarClose.addEventListener('click', function() {
+                closeSidebar();
+            });
+            
+            // Close sidebar menu with overlay click
+            sidebarOverlay.addEventListener('click', function() {
+                closeSidebar();
+            });
+            
+            // Close sidebar with Escape key
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    closeSidebar();
+                }
+            });
+            
+            // Close sidebar function
+            function closeSidebar() {
+                sidebarMenu.classList.remove('open');
+                sidebarOverlay.style.display = 'none';
+                menuIcon.classList.remove('fa-times');
+                menuIcon.classList.add('fa-bars');
+                document.body.style.overflow = ''; // Restore scrolling
+            }
+            
+            // Set active link in sidebar based on current page
+            const currentPage = window.location.pathname.split('/').pop();
+            const sidebarLinks = document.querySelectorAll('.sidebar-nav a');
+            
+            sidebarLinks.forEach(link => {
+                const linkPage = link.getAttribute('href');
+                if (linkPage === currentPage || 
+                    (currentPage === '' && linkPage === 'index.html') ||
+                    (currentPage === 'index.html' && linkPage === 'index.html')) {
+                    link.classList.add('active');
+                }
+            });
+            
+            // Set current year in footer
+            document.getElementById('currentYear').textContent = new Date().getFullYear();
+            
+            // Role selection tabs
+            document.querySelectorAll('.role-tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    // Remove active class from all tabs
+                    document.querySelectorAll('.role-tab').forEach(t => t.classList.remove('active'));
+                    // Add active class to clicked tab
+                    this.classList.add('active');
+                    // You can store the selected role for later use
+                    const selectedRole = this.getAttribute('data-role');
+                    console.log('Selected role:', selectedRole);
+                });
+            });
+            
+            // Toggle password visibility
+            document.getElementById('togglePassword').addEventListener('click', function() {
+                const passwordInput = document.getElementById('loginPassword');
+                const icon = this.querySelector('i');
+                
+                if (passwordInput.type === 'password') {
+                    passwordInput.type = 'text';
+                    icon.classList.remove('fa-eye');
+                    icon.classList.add('fa-eye-slash');
+                } else {
+                    passwordInput.type = 'password';
+                    icon.classList.remove('fa-eye-slash');
+                    icon.classList.add('fa-eye');
+                }
+            });
+            
+            // Toggle between login and forgot password forms
+            document.getElementById('forgotPasswordLink').addEventListener('click', function(e) {
+                e.preventDefault();
+                document.getElementById('loginForm').style.display = 'none';
+                document.getElementById('forgotPasswordForm').style.display = 'block';
+                // Clear any previous messages
+                document.getElementById('resetStatus').innerHTML = '';
+                document.getElementById('resetEmail').value = '';
+            });
+            
+            document.getElementById('backToLogin').addEventListener('click', function() {
+                document.getElementById('forgotPasswordForm').style.display = 'none';
+                document.getElementById('loginForm').style.display = 'block';
+                document.getElementById('resetStatus').innerHTML = '';
+            });
+            
+            // Handle login form submission - SIMPLIFIED
+            // The actual login is handled by auth.js
+            document.getElementById('loginForm').addEventListener('submit', function(e) {
+                // Prevent default will be done by auth.js
+                // Just show loading state
+                const loginBtn = document.querySelector('.btn-login');
+                const originalText = loginBtn.innerHTML;
+                loginBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Logging in...';
+                loginBtn.disabled = true;
+                
+                // Re-enable button after 5 seconds if nothing happens
+                setTimeout(() => {
+                    if (loginBtn.disabled) {
+                        loginBtn.innerHTML = originalText;
+                        loginBtn.disabled = false;
+                    }
+                }, 5000);
+            });
+            
+            // Handle forgot password form - SIMPLIFIED
+            // The actual reset is handled by auth.js
+            document.getElementById('forgotPasswordForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const loginBtn = this.querySelector('.btn-primary');
+                const originalText = loginBtn.innerHTML;
+                loginBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
+                loginBtn.disabled = true;
+                
+                // Re-enable button after 5 seconds if nothing happens
+                setTimeout(() => {
+                    if (loginBtn.disabled) {
+                        loginBtn.innerHTML = originalText;
+                        loginBtn.disabled = false;
+                    }
+                }, 5000);
+            });
+            
+            // NEW: Collapsible Help & Info Toggle
+            const helpToggle = document.getElementById('helpToggle');
+            const helpContent = document.getElementById('helpContent');
+            const toggleIcon = helpToggle.querySelector('.toggle-icon');
+            
+            helpToggle.addEventListener('click', function() {
+                const isExpanded = helpContent.style.display === 'block';
+                
+                if (isExpanded) {
+                    // Collapse
+                    helpContent.style.display = 'none';
+                    toggleIcon.classList.remove('fa-chevron-up');
+                    toggleIcon.classList.add('fa-chevron-down');
+                    helpToggle.setAttribute('aria-expanded', 'false');
+                } else {
+                    // Expand
+                    helpContent.style.display = 'block';
+                    toggleIcon.classList.remove('fa-chevron-down');
+                    toggleIcon.classList.add('fa-chevron-up');
+                    helpToggle.setAttribute('aria-expanded', 'true');
+                }
+            });
+            
+            // Initially collapsed on mobile, expanded on desktop
+            if (window.innerWidth < 768) {
+                helpContent.style.display = 'none';
+                toggleIcon.classList.remove('fa-chevron-up');
+                toggleIcon.classList.add('fa-chevron-down');
+                helpToggle.setAttribute('aria-expanded', 'false');
+            } else {
+                helpContent.style.display = 'block';
+                toggleIcon.classList.remove('fa-chevron-down');
+                toggleIcon.classList.add('fa-chevron-up');
+                helpToggle.setAttribute('aria-expanded', 'true');
+            }
+            
+            // Update on window resize
+            window.addEventListener('resize', function() {
+                if (window.innerWidth < 768 && helpContent.style.display === 'block' && helpToggle.getAttribute('aria-expanded') === 'false') {
+                    helpContent.style.display = 'none';
+                } else if (window.innerWidth >= 768 && helpContent.style.display === 'none') {
+                    helpContent.style.display = 'block';
+                    toggleIcon.classList.remove('fa-chevron-down');
+                    toggleIcon.classList.add('fa-chevron-up');
+                    helpToggle.setAttribute('aria-expanded', 'true');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YAW ACADEMY | Home</title>
+            <!-- Add "css/" before each filename -->
+    <link rel="stylesheet" href="css/layout-components.css">
+    <link rel="stylesheet" href="css/pages-content.css">
+    <link rel="stylesheet" href="css/login-dashboard.css">
+    <link rel="stylesheet" href="css/results-reportcards.css">
+    <link rel="stylesheet" href="css/announcements.css">
+    <!-- Link for icons (like menu, social media) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
+</head>
+<body>
+    <!-- HEADER & NAVIGATION -->
+    <header class="main-header">
+        <div class="container header-container">
+            <!-- Logo Area -->
+            <div class="logo-area">
+                <img src="images/logo.png" alt="YAW ACADEMY Logo" class="logo">
+                <div class="logo-text">
+                    <h1>YAW ACADEMY</h1>
+                    <p class="motto">Knowledge, Excellence, Integrity</p>
+                </div>
+            </div>
+
+            <!-- Navigation Menu (Only Login & Apply Now visible) -->
+            <nav class="main-nav" id="mainNav">
+                <ul>
+                    <!-- These will be hidden and moved to hamburger menu -->
+                    <li><a href="index.html"><i class="fas fa-home"></i> Home</a></li>
+                    <li><a href="about.html"><i class="fas fa-info-circle"></i> About Us</a></li>
+                    <li><a href="levels.html"><i class="fas fa-graduation-cap"></i> School Levels</a></li>
+                    <li><a href="history.html"><i class="fas fa-history"></i> History</a></li>
+                    <li><a href="ethics.html"><i class="fas fa-scale-balanced"></i> Code of Ethics</a></li>
+                    <li><a href="careers.html"><i class="fas fa-briefcase"></i> Careers</a></li>
+                    <li><a href="contact.html"><i class="fas fa-address-book"></i> Contact</a></li>
+                    <li><a href="gallery.html"><i class="fas fa-images"></i> Gallery</a></li>
+                    
+                    <!-- These remain visible -->
+                    <li><a href="login.html" class="btn-login"><i class="fas fa-sign-in-alt"></i> Login</a></li>
+                    <li><a href="apply.html" class="btn-apply"><i class="fas fa-edit"></i> Apply Now</a></li>
+                </ul>
+            </nav>
+            
+            <!-- Hamburger Menu Button -->
+            <button class="menu-toggle" id="menuToggle">
+                <i class="fas fa-bars" id="menuIcon"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Sidebar Menu Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Sidebar Menu -->
+    <div class="sidebar-menu" id="sidebarMenu">
+        <div class="sidebar-header">
+            <h3>YAW ACADEMY Menu</h3>
+            <button class="sidebar-close" id="sidebarClose">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <ul>
+                <li><a href="index.html"><i class="fas fa-home"></i> Home</a></li>
+                <li><a href="about.html"><i class="fas fa-info-circle"></i> About Us</a></li>
+                <li><a href="levels.html"><i class="fas fa-graduation-cap"></i> School Levels</a></li>
+                <li><a href="history.html"><i class="fas fa-history"></i> School History</a></li>
+                <li><a href="ethics.html"><i class="fas fa-scale-balanced"></i> Code of Ethics</a></li>
+                <li><a href="careers.html"><i class="fas fa-briefcase"></i> Careers</a></li>
+                <li><a href="contact.html"><i class="fas fa-address-book"></i> Contact</a></li>
+                <li><a href="gallery.html"><i class="fas fa-images"></i> Gallery</a></li>
+                <li><a href="login.html"><i class="fas fa-sign-in-alt"></i> Portal Login</a></li>
+                <li><a href="contact.html"><i class="fas fa-edit"></i> Apply Now</a></li>
+            </ul>
+        </nav>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <main class="container">
+        <!-- HERO SLIDESHOW SECTION -->
+        <section class="hero-slideshow">
+            <div class="slideshow-container">
+                <!-- Slide 1 -->
+                <div class="slide fade">
+                    <img src="images/school_campus_exterior.jpg" alt="School Campus">
+                    <div class="slide-text">
+                        <h2>Welcome to YAW ACADEMY</h2>
+                        <p>Where we nurture future leaders with quality education</p>
+                    </div>
+                </div>
+                <!-- Slide 2 -->
+                <div class="slide fade">
+                    <img src="images/modern_classroom.jpg" alt="Classrooms">
+                    <div class="slide-text">
+                        <h2>Modern Learning Environment</h2>
+                        <p>State-of-the-art facilities for effective teaching</p>
+                    </div>
+                </div>
+                <!-- Slide 3 -->
+                <div class="slide fade">
+                    <img src="images/science_lab_students.jpg" alt="Science Lab">
+                    <div class="slide-text">
+                        <h2>Hands-On Learning</h2>
+                        <p>Practical science and technology education</p>
+                    </div>
+                </div>
+                <!-- Slide 4 -->
+                <div class="slide fade">
+                    <img src="images/sports_activities.jpg" alt="Sports Activities">
+                    <div class="slide-text">
+                        <h2>Holistic Development</h2>
+                        <p>Balancing academics with sports and arts</p>
+                    </div>
+                </div>
+                <!-- Slide 5 -->
+                <div class="slide fade">
+                    <img src="images/graduation_ceremony.jpg" alt="Graduation">
+                    <div class="slide-text">
+                        <h2>Celebrating Success</h2>
+                        <p>Proud moments of achievement and growth</p>
+                    </div>
+                </div>
+                
+                <!-- Navigation dots -->
+                <div class="dots-container">
+                    <span class="dot" onclick="currentSlide(1)"></span>
+                    <span class="dot" onclick="currentSlide(2)"></span>
+                    <span class="dot" onclick="currentSlide(3)"></span>
+                    <span class="dot" onclick="currentSlide(4)"></span>
+                    <span class="dot" onclick="currentSlide(5)"></span>
+                </div>
+                
+                <!-- Next and previous buttons -->
+                <a class="prev" onclick="plusSlides(-1)">❮</a>
+                    <a class="next" onclick="plusSlides(1)">❯</a>
+            </div>
+            
+            <!-- Hero buttons below slideshow -->
+            <div class="hero-buttons-below">
+                <a href="about.html" class="btn-secondary">Learn About Us</a>
+            </div>
+            
+            <!-- Animated GIF element -->
+       <!-- <div class="hero-gif">
+                <img src="images/homepage_learning.gif" alt="Learning animation" class="animated-gif">
+                <p class="gif-caption">Interactive Learning Experience</p>
+            </div>   -->
+        </section>
+
+        <!-- LATEST NEWS SECTION (WITH IMAGES) -->
+        <section class="latest-news">
+            <div class="section-header">
+                <h2><i class="fas fa-newspaper"></i> Latest News & Updates</h2>
+                <p>Stay informed about school events, achievements, and important dates</p>
+            </div>
+            
+            <div class="news-grid">
+                <div class="news-card">
+                    <div class="news-image">
+                        <img src="images/science_fair_winners.jpg" alt="Science Fair">
+                        <div class="news-date">
+                            <span class="day">16</span>
+                            <span class="month">Mar</span>
+                        </div>
+                    </div>
+                    <div class="news-content">
+                        <h3>Science Fair 2024 Winners Announced</h3>
+                        <p>Our annual Science Fair concluded with amazing projects from students. Congratulations to all participants!</p>
+                        <a href="#" class="read-more">Read More <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                </div>
+                
+                <div class="news-card">
+                    <div class="news-image">
+                        <img src="images/parent_teacher_conference.jpg" alt="Parent-Teacher Conference">
+                        <div class="news-date">
+                            <span class="day">22</span>
+                            <span class="month">Mar</span>
+                        </div>
+                    </div>
+                    <div class="news-content">
+                        <h3>Parent-Teacher Conference Schedule</h3>
+                        <p>The next parent-teacher conference will be held on April 10-12. Please book your slot online.</p>
+                        <a href="#" class="read-more">View Schedule <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                </div>
+                
+                <div class="news-card">
+                    <div class="news-image">
+                        <img src="images/library_new_books.jpg" alt="Library Books">
+                        <div class="news-date">
+                            <span class="day">01</span>
+                            <span class="month">Apr</span>
+                        </div>
+                    </div>
+                    <div class="news-content">
+                        <h3>New Library Resources Available</h3>
+                        <p>We've added 200+ new books to our library. Students can now access more learning materials.</p>
+                        <a href="#" class="read-more">Browse Catalog <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="news-archive-link">
+                <a href="news.html" class="btn-outline">View All News & Archives</a>
+            </div>
+        </section>
+
+        <!-- PUBLIC ANNOUNCEMENTS SECTION -->
+        <section class="announcements-section">
+            <div class="section-header">
+                <h2><i class="fas fa-bullhorn"></i> Latest Announcements</h2>
+                <p>Important updates and news from YAW ACADEMY</p>
+            </div>
+            
+            <div class="announcements-container" id="publicAnnouncements">
+                <div class="loading-announcements">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <p>Loading announcements...</p>
+                </div>
+            </div>
+            
+            <div class="announcements-note">
+                <p><i class="fas fa-info-circle"></i> These are public announcements. Students and teachers can see additional announcements in their portals.</p>
+            </div>
+        </section>
+
+        <!-- QUICK LINKS / NEWS SECTION -->
+        <section class="quick-links">
+            <h2><i class="fas fa-link"></i> Quick Links</h2>
+            <div class="links-grid">
+                <a href="#" class="link-card" id="calendarLink">
+                    <i class="fas fa-calendar-alt"></i>
+                    <h3>School Calendar</h3>
+                    <p>View term dates and events</p>
+                </a>
+                <a href="contact.html" class="link-card">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <h3>Our Location</h3>
+                    <p>Find us on the map</p>
+                </a>
+                <a href="gallery.html" class="link-card">
+                    <i class="fas fa-images"></i>
+                    <h3>Photo Gallery</h3>
+                    <p>View school events and activities</p>
+                </a>
+                <a href="levels.html" class="link-card">
+                    <i class="fas fa-graduation-cap"></i>
+                    <h3>School Levels</h3>
+                    <p>Explore our academic programs</p>
+                </a>
+            </div>
+        </section>
+
+        <!-- BRIEF ABOUT SECTION -->
+        <section class="about-preview">
+            <h2><i class="fas fa-university"></i> Our Identity</h2>
+            <p>YAW ACADEMY is committed to providing holistic education from Crèche to Junior High School (JHS). We combine academic excellence with character building in a supportive, technology-enabled environment.</p>
+            <div class="preview-buttons">
+                <a href="history.html" class="btn-outline">Read Our Full Story <i class="fas fa-arrow-right"></i></a>
+                <a href="ethics.html" class="btn-secondary">Code of Ethics</a>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <div id="footer"></div>
+
+    <!-- Link to our JavaScript files -->
+    <script src="js/auth.js"></script>
+    <script src="js/announcements.js"></script>
+    
+    <!-- Slideshow JavaScript -->
+    <script>
+        let slideIndex = 0;
+        showSlides();
+        
+        function showSlides() {
+            let slides = document.getElementsByClassName("slide");
+            let dots = document.getElementsByClassName("dot");
+            
+            // Hide all slides
+            for (let i = 0; i < slides.length; i++) {
+                slides[i].style.display = "none";
+            }
+            
+            slideIndex++;
+            if (slideIndex > slides.length) {slideIndex = 1}
+            
+            // Remove active class from all dots
+            for (let i = 0; i < dots.length; i++) {
+                dots[i].className = dots[i].className.replace(" active", "");
+            }
+            
+            // Show current slide and activate dot
+            slides[slideIndex-1].style.display = "block";
+            dots[slideIndex-1].className += " active";
+            
+            // Change slide every 1.5 seconds
+            setTimeout(showSlides, 1500);
+        }
+        
+        function plusSlides(n) {
+            slideIndex += n - 1; // Adjust for auto-increment in showSlides
+            showSlides();
+        }
+        
+        function currentSlide(n) {
+            slideIndex = n - 1; // Adjust for auto-increment in showSlides
+            showSlides();
+        }
+    </script>
+    
+    <!-- Main JavaScript -->
+    <script>
+        // Load footer
+        fetch("footer.html")
+            .then(response => response.text())
+            .then(data => {
+                document.getElementById("footer").innerHTML = data;
+                // Initialize footer modals AFTER footer loads
+                initFooterModals();
+            });
+
+        // Function to set current year in footer
+        function setCurrentYear() {
+            const yearSpan = document.getElementById('currentYear');
+            if (yearSpan) {
+                yearSpan.textContent = new Date().getFullYear();
+            }
+        }
+
+        // Function to initialize modal functionality
+        function initFooterModals() {
+            const privacyLink = document.getElementById('privacyPolicyLink');
+            const termsLink = document.getElementById('termsOfUseLink');
+            
+            // Set current year
+            setCurrentYear();
+            
+            // Open Privacy Policy modal
+            if (privacyLink) {
+                privacyLink.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const modal = document.getElementById('privacyPolicyModal');
+                    if (modal) modal.style.display = 'flex';
+                });
+            }
+            
+            // Open Terms of Use modal
+            if (termsLink) {
+                termsLink.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const modal = document.getElementById('termsOfUseModal');
+                    if (modal) modal.style.display = 'flex';
+                });
+            }
+            
+            // Close modal functionality
+            document.querySelectorAll('.close-modal, .btn-accept').forEach(button => {
+                button.addEventListener('click', function() {
+                    const modalId = this.getAttribute('data-modal');
+                    const modal = document.getElementById(modalId);
+                    if (modal) modal.style.display = 'none';
+                });
+            });
+            
+            // Close modal when clicking outside
+            document.querySelectorAll('.modal').forEach(modal => {
+                modal.addEventListener('click', function(e) {
+                    if (e.target === this) {
+                        this.style.display = 'none';
+                    }
+                });
+            });
+            
+            // Close modal with Escape key
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    document.querySelectorAll('.modal').forEach(modal => {
+                        modal.style.display = 'none';
+                    });
+                }
+            });
+            
+            console.log('Footer modals initialized - ONCE');
+        }
+
+        // School Calendar Modal
+        document.addEventListener('DOMContentLoaded', function() {
+            const calendarModal = document.getElementById('calendarModal');
+            const calendarLink = document.getElementById('calendarLink');
+            const closeBtn = document.querySelector('.close-modal');
+            const termCards = document.querySelectorAll('.term-card');
+            const termButtons = document.querySelectorAll('.term-nav-btn');
+            
+            // Open modal when School Calendar link is clicked
+            if (calendarLink) {
+                calendarLink.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    if (calendarModal) {
+                        calendarModal.style.display = 'flex';
+                    }
+                });
+            }
+            
+            // Close modal when X button is clicked
+            if (closeBtn) {
+                closeBtn.addEventListener('click', function() {
+                    if (calendarModal) {
+                        calendarModal.style.display = 'none';
+                    }
+                });
+            }
+            
+            // Close modal when clicking outside the content
+            if (calendarModal) {
+                calendarModal.addEventListener('click', function(e) {
+                    if (e.target === calendarModal) {
+                        calendarModal.style.display = 'none';
+                    }
+                });
+            }
+            
+            // Term navigation buttons
+            termButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const termId = this.getAttribute('data-term');
+                    
+                    // Update active button
+                    termButtons.forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Show selected term, hide others
+                    termCards.forEach(card => {
+                        card.classList.remove('active-term');
+                        if (card.id === termId) {
+                            card.classList.add('active-term');
+                        }
+                    });
+                });
+            });
+            
+            // Close modal with Escape key
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && calendarModal) {
+                    calendarModal.style.display = 'none';
+                }
+            });
+        });
+    </script>
+
+    <!-- School Calendar Modal -->
+    <div id="calendarModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-calendar-alt"></i> Academic Calendar 2024/2025</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="calendar-terms">
+                    <!-- Term 1 -->
+                    <div class="term-card active-term" id="term1">
+                        <h3>Term 1: September - December 2024</h3>
+                        <ul>
+                            <li><strong>Term Begins:</strong> September 9, 2024</li>
+                            <li><strong>Mid-Term Break:</strong> October 21-25, 2024</li>
+                            <li><strong>End of Term:</strong> December 13, 2024</li>
+                            <li><strong>Vacation:</strong> December 16, 2024 - January 10, 2025</li>
+                        </ul>
+                        <div class="key-events">
+                            <h4>Key Events:</h4>
+                            <p>• Opening Assembly & Orientation (Sep 9)</p>
+                            <p>• Inter-House Sports Competition (Nov 15)</p>
+                            <p>• Parent-Teacher Conference (Dec 5)</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Term 2 -->
+                    <div class="term-card" id="term2">
+                        <h3>Term 2: January - March 2025</h3>
+                        <ul>
+                            <li><strong>Term Begins:</strong> January 13, 2025</li>
+                            <li><strong>Mid-Term Break:</strong> February 17-21, 2025</li>
+                            <li><strong>End of Term:</strong> March 28, 2025</li>
+                            <li><strong>Vacation:</strong> March 31 - April 11, 2025</li>
+                        </ul>
+                        <div class="key-events">
+                            <h4>Key Events:</h4>
+                            <p>• Science & Technology Fair (Feb 10)</p>
+                            <p>• Cultural Day Celebration (Mar 7)</p>
+                            <p>• Term 2 Examinations (Mar 17-21)</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Term 3 -->
+                    <div class="term-card" id="term3">
+                        <h3>Term 3: April - July 2025</h3>
+                        <ul>
+                            <li><strong>Term Begins:</strong> April 14, 2025</li>
+                            <li><strong>Mid-Term Break:</strong> May 26-30, 2025</li>
+                            <li><strong>End of Term:</strong> July 25, 2025</li>
+                            <li><strong>Long Vacation:</strong> July 28 - September 5, 2025</li>
+                        </ul>
+                        <div class="key-events">
+                            <h4>Key Events:</h4>
+                            <p>• Career Day (May 9)</p>
+                            <p>• Graduation Ceremony (July 18)</p>
+                            <p>• Prize-Giving Day (July 24)</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Term Navigation -->
+                <div class="term-navigation">
+                    <button class="term-nav-btn" data-term="term1">Term 1</button>
+                    <button class="term-nav-btn" data-term="term2">Term 2</button>
+                    <button class="term-nav-btn" data-term="term3">Term 3</button>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <p><i class="fas fa-info-circle"></i> Dates are subject to change. Please check announcements for updates.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hamburger Menu JavaScript -->
+    <script>
+        // Hamburger menu functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const menuToggle = document.getElementById('menuToggle');
+            const menuIcon = document.getElementById('menuIcon');
+            const sidebarMenu = document.getElementById('sidebarMenu');
+            const sidebarOverlay = document.getElementById('sidebarOverlay');
+            const sidebarClose = document.getElementById('sidebarClose');
+            
+            // Open sidebar menu
+            menuToggle.addEventListener('click', function() {
+                sidebarMenu.classList.add('open');
+                sidebarOverlay.style.display = 'block';
+                menuIcon.classList.remove('fa-bars');
+                menuIcon.classList.add('fa-times');
+                document.body.style.overflow = 'hidden'; // Prevent scrolling
+            });
+            
+            // Close sidebar menu with X button
+            sidebarClose.addEventListener('click', function() {
+                closeSidebar();
+            });
+            
+            // Close sidebar menu with overlay click
+            sidebarOverlay.addEventListener('click', function() {
+                closeSidebar();
+            });
+            
+            // Close sidebar with Escape key
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    closeSidebar();
+                }
+            });
+            
+            // Close sidebar function
+            function closeSidebar() {
+                sidebarMenu.classList.remove('open');
+                sidebarOverlay.style.display = 'none';
+                menuIcon.classList.remove('fa-times');
+                menuIcon.classList.add('fa-bars');
+                document.body.style.overflow = ''; // Restore scrolling
+            }
+            
+            // Set active link in sidebar based on current page
+            const currentPage = window.location.pathname.split('/').pop();
+            const sidebarLinks = document.querySelectorAll('.sidebar-nav a');
+            
+            sidebarLinks.forEach(link => {
+                const linkPage = link.getAttribute('href');
+                if (linkPage === currentPage || 
+                    (currentPage === '' && linkPage === 'index.html') ||
+                    (currentPage === 'index.html' && linkPage === 'index.html')) {
+                    link.classList.add('active');
+                }
+            });
+        });
+    </script>
+
+    <script>
+        // Debug script
+        console.log("Page loaded successfully");
+        console.log("Firebase auth:", auth ? "Loaded" : "Not loaded");
+        console.log("Firebase db:", db ? "Loaded" : "Not loaded");
+
+        // Test if we can access Firestore
+        setTimeout(async () => {
+            try {
+                console.log("Testing Firestore connection...");
+                const test = await db.collection("announcements").limit(1).get();
+                console.log("Firestore test result:", test.size, "announcements found");
+                
+                if (test.size > 0) {
+                    test.forEach(doc => {
+                        console.log("Announcement found:", doc.data());
+                    });
+                }
+            } catch (error) {
+                console.error("Firestore test error:", error.message);
+            }
+        }, 2000);
+    </script>
+
+</body>
+</html>

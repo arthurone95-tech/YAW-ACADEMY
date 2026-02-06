@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YAW ACADEMY | Apply Now</title>
+        <!-- Add "css/" before each filename -->
+    <link rel="stylesheet" href="css/layout-components.css">
+    <link rel="stylesheet" href="css/pages-content.css">
+    <link rel="stylesheet" href="css/login-dashboard.css">
+    <link rel="stylesheet" href="css/results-reportcards.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
+</head>
+<body>
+    <!-- HEADER & NAVIGATION -->
+    <header class="main-header">
+        <div class="container header-container">
+            <!-- Logo Area -->
+            <div class="logo-area">
+                <img src="images/logo.png" alt="YAW ACADEMY Logo" class="logo">
+                <div class="logo-text">
+                    <h1>YAW ACADEMY</h1>
+                    <p class="motto">Knowledge, Excellence, Integrity</p>
+                </div>
+            </div>
+
+            <!-- Navigation Menu (Only Login & Apply Now visible) -->
+            <nav class="main-nav" id="mainNav">
+                <ul>
+                    <!-- These will be hidden and moved to hamburger menu -->
+                    <li><a href="index.html"><i class="fas fa-home"></i> Home</a></li>
+                    <li><a href="about.html"><i class="fas fa-info-circle"></i> About Us</a></li>
+                    <li><a href="levels.html"><i class="fas fa-graduation-cap"></i> School Levels</a></li>
+                    <li><a href="history.html"><i class="fas fa-history"></i> History</a></li>
+                    <li><a href="ethics.html"><i class="fas fa-scale-balanced"></i> Code of Ethics</a></li>
+                    <li><a href="careers.html"><i class="fas fa-briefcase"></i> Careers</a></li>
+                    <li><a href="contact.html"><i class="fas fa-address-book"></i> Contact</a></li>
+                    <li><a href="gallery.html"><i class="fas fa-images"></i> Gallery</a></li>
+                    
+                    <!-- These remain visible -->
+                    <li><a href="login.html" class="btn-login"><i class="fas fa-sign-in-alt"></i> Login</a></li>
+                    <li><a href="apply.html" class="active btn-apply"><i class="fas fa-edit"></i> Apply Now</a></li>
+                </ul>
+            </nav>
+            
+            <!-- Hamburger Menu Button -->
+            <button class="menu-toggle" id="menuToggle">
+                <i class="fas fa-bars" id="menuIcon"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Sidebar Menu Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Sidebar Menu -->
+    <div class="sidebar-menu" id="sidebarMenu">
+        <div class="sidebar-header">
+            <h3>YAW ACADEMY Menu</h3>
+            <button class="sidebar-close" id="sidebarClose">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <ul>
+                <li><a href="index.html"><i class="fas fa-home"></i> Home</a></li>
+                <li><a href="about.html"><i class="fas fa-info-circle"></i> About Us</a></li>
+                <li><a href="levels.html"><i class="fas fa-graduation-cap"></i> School Levels</a></li>
+                <li><a href="history.html"><i class="fas fa-history"></i> School History</a></li>
+                <li><a href="ethics.html"><i class="fas fa-scale-balanced"></i> Code of Ethics</a></li>
+                <li><a href="careers.html"><i class="fas fa-briefcase"></i> Careers</a></li>
+                <li><a href="contact.html"><i class="fas fa-address-book"></i> Contact</a></li>
+                <li><a href="gallery.html"><i class="fas fa-images"></i> Gallery</a></li>
+                <li><a href="login.html"><i class="fas fa-sign-in-alt"></i> Portal Login</a></li>
+                <li><a href="apply.html"><i class="fas fa-edit"></i> Apply Now</a></li>
+            </ul>
+        </nav>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <main class="container">
+        <!-- PAGE TITLE -->
+        <section class="page-title">
+            <h1>Apply to YAW ACADEMY</h1>
+            <p>Begin your journey with us. Apply as a student or join our professional team.</p>
+        </section>
+
+        <!-- Introduction GIF -->
+        <!--<div class="hero-gif" style="margin: 30px 0;">
+            <img src="images/application_enrollment_process.gif" alt="Application Process" class="animated-gif">
+            <p class="gif-caption">Start Your Educational Journey With Us</p>
+        </div> -->
+
+        <!-- Application Type Selector -->
+        <section class="about-section">
+            <h2><i class="fas fa-list-alt"></i> Select Application Type</h2>
+            <p>Choose the type of application you wish to submit. Both forms will send your information directly to our admission/HR team via WhatsApp.</p>
+            
+            <div class="values-grid" style="margin-top: 30px;">
+                <div class="value-card" id="studentApplicationBtn" style="cursor: pointer; transition: all 0.3s ease;">
+                    <i class="fas fa-user-graduate" style="font-size: 3rem; margin-bottom: 20px;"></i>
+                    <h3>Student Application</h3>
+                    <p>Apply for admission as a student from Pre-School to JHS levels.</p>
+                    <div class="apply-info">
+                        <p><i class="fas fa-phone"></i> WhatsApp: +233548501161</p>
+                        <p><i class="fas fa-clock"></i> Response within 24 hours</p>
+                    </div>
+                    <button class="btn-primary" style="margin-top: 15px; width: 100%;">Apply as Student</button>
+                </div>
+                
+                <div class="value-card" id="jobApplicationBtn" style="cursor: pointer; transition: all 0.3s ease;">
+                    <i class="fas fa-briefcase" style="font-size: 3rem; margin-bottom: 20px;"></i>
+                    <h3>Job Application</h3>
+                    <p>Apply for teaching or administrative positions at YAW ACADEMY.</p>
+                    <div class="apply-info">
+                        <p><i class="fas fa-phone"></i> WhatsApp: +233509970363</p>
+                        <p><i class="fas fa-clock"></i> HR Response: 2-3 business days</p>
+                    </div>
+                    <button class="btn-primary" style="margin-top: 15px; width: 100%;">Apply for Job</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Student Application Form -->
+        <section class="about-section" id="studentForm" style="display: none;">
+            <div class="form-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+                <h2><i class="fas fa-user-graduate"></i> Student Application Form</h2>
+                <button class="btn-outline" id="backToSelection">
+                    <i class="fas fa-arrow-left"></i> Back to Selection
+                </button>
+            </div>
+            
+            <div class="form-info" style="background-color: var(--light-blue); padding: 20px; border-radius: 10px; margin-bottom: 30px;">
+                <h4><i class="fas fa-info-circle"></i> Important Information</h4>
+                <p>This form will send your application directly to our Admissions Office via WhatsApp (+233548501161). Please ensure all information is accurate.</p>
+                <p><strong>Required Documents for Final Admission:</strong> Birth Certificate, Previous School Reports (if applicable), Immunization Records</p>
+            </div>
+            
+            <form id="studentApplicationForm">
+                <div class="form-grid">
+                    <!-- Student Information -->
+                    <div class="form-section">
+                        <h3><i class="fas fa-user"></i> Student Information</h3>
+                        
+                        <div class="form-group">
+                            <label for="studentFullName">Full Name of Student *</label>
+                            <input type="text" id="studentFullName" name="studentFullName" required placeholder="Enter student's full name">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="studentDateOfBirth">Date of Birth *</label>
+                            <input type="date" id="studentDateOfBirth" name="studentDateOfBirth" required>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="studentGender">Gender *</label>
+                                <select id="studentGender" name="studentGender" required>
+                                    <option value="">Select Gender</option>
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="studentNationality">Nationality *</label>
+                                <input type="text" id="studentNationality" name="studentNationality" required value="Ghanaian" placeholder="e.g., Ghanaian">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="previousSchool">Previous School (If any)</label>
+                            <input type="text" id="previousSchool" name="previousSchool" placeholder="Name of previous school attended">
+                        </div>
+                    </div>
+                    
+                    <!-- Parent/Guardian Information -->
+                    <div class="form-section">
+                        <h3><i class="fas fa-users"></i> Parent/Guardian Information</h3>
+                        
+                        <div class="form-group">
+                            <label for="parentFullName">Parent/Guardian Full Name *</label>
+                            <input type="text" id="parentFullName" name="parentFullName" required placeholder="Enter parent/guardian name">
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="parentRelationship">Relationship to Student *</label>
+                                <select id="parentRelationship" name="parentRelationship" required>
+                                    <option value="">Select Relationship</option>
+                                    <option value="Father">Father</option>
+                                    <option value="Mother">Mother</option>
+                                    <option value="Guardian">Guardian</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="parentOccupation">Occupation</label>
+                                <input type="text" id="parentOccupation" name="parentOccupation" placeholder="Parent's occupation">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="parentPhone">Phone Number (WhatsApp) *</label>
+                            <input type="tel" id="parentPhone" name="parentPhone" required placeholder="+233XXXXXXXXX">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="parentEmail">Email Address</label>
+                            <input type="email" id="parentEmail" name="parentEmail" placeholder="parent@example.com">
+                        </div>
+                    </div>
+                    
+                    <!-- Admission Details -->
+                    <div class="form-section">
+                        <h3><i class="fas fa-school"></i> Admission Details</h3>
+                        
+                        <div class="form-group">
+                            <label for="admissionLevel">Desired Level *</label>
+                            <select id="admissionLevel" name="admissionLevel" required>
+                                <option value="">Select Level</option>
+                                <option value="Crèche (Age 2-3)">Crèche (Age 2-3)</option>
+                                <option value="Nursery 1 (Age 3-4)">Nursery 1 (Age 3-4)</option>
+                                <option value="Nursery 2 (Age 4-5)">Nursery 2 (Age 4-5)</option>
+                                <option value="Kindergarten 1 (Age 5-6)">Kindergarten 1 (Age 5-6)</option>
+                                <option value="Kindergarten 2 (Age 6-7)">Kindergarten 2 (Age 6-7)</option>
+                                <option value="Basic 1 (Age 7-8)">Basic 1 (Age 7-8)</option>
+                                <option value="Basic 2 (Age 8-9)">Basic 2 (Age 8-9)</option>
+                                <option value="Basic 3 (Age 9-10)">Basic 3 (Age 9-10)</option>
+                                <option value="Basic 4 (Age 10-11)">Basic 4 (Age 10-11)</option>
+                                <option value="Basic 5 (Age 11-12)">Basic 5 (Age 11-12)</option>
+                                <option value="Basic 6 (Age 12-13)">Basic 6 (Age 12-13)</option>
+                                <option value="JHS 1 (Age 13-14)">JHS 1 (Age 13-14)</option>
+                                <option value="JHS 2 (Age 14-15)">JHS 2 (Age 14-15)</option>
+                                <option value="JHS 3 (Age 15-16)">JHS 3 (Age 15-16)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="admissionTerm">Desired Admission Term *</label>
+                            <select id="admissionTerm" name="admissionTerm" required>
+                                <option value="">Select Term</option>
+                                <option value="Term 1 (September)">Term 1 (September)</option>
+                                <option value="Term 2 (January)">Term 2 (January)</option>
+                                <option value="Term 3 (April)">Term 3 (April)</option>
+                                <option value="Immediate">Immediate Admission</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="howYouHeard">How did you hear about YAW ACADEMY?</label>
+                            <select id="howYouHeard" name="howYouHeard">
+                                <option value="">Select Option</option>
+                                <option value="Website">Website</option>
+                                <option value="Social Media">Social Media</option>
+                                <option value="Friend/Family Recommendation">Friend/Family Recommendation</option>
+                                <option value="School Visit">School Visit</option>
+                                <option value="Advertisement">Advertisement</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Additional Information -->
+                    <div class="form-section">
+                        <h3><i class="fas fa-file-alt"></i> Additional Information</h3>
+                        
+                        <div class="form-group">
+                            <label for="specialNeeds">Any Special Needs or Medical Conditions?</label>
+                            <textarea id="specialNeeds" name="specialNeeds" rows="3" placeholder="Please describe any special needs, medical conditions, or allergies the student has"></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="additionalInfo">Additional Information/Comments</label>
+                            <textarea id="additionalInfo" name="additionalInfo" rows="3" placeholder="Any additional information you'd like to share"></textarea>
+                        </div>
+                        
+                        <div class="form-group checkbox-group">
+                            <input type="checkbox" id="agreeTerms" name="agreeTerms" required>
+                            <label for="agreeTerms">I agree to the terms and conditions and confirm that all information provided is accurate *</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-actions" style="text-align: center; margin-top: 40px; padding-top: 30px; border-top: 2px solid var(--light-gray);">
+                    <button type="submit" class="btn-primary" style="padding: 15px 40px; font-size: 1.1rem;">
+                        <i class="fab fa-whatsapp"></i> Submit via WhatsApp
+                    </button>
+                    <p style="color: var(--gray); margin-top: 15px; font-size: 0.9rem;">
+                        <i class="fas fa-info-circle"></i> This will open WhatsApp with a pre-filled message for our Admissions Office
+                    </p>
+                </div>
+            </form>
+        </section>
+
+        <!-- Job Application Form -->
+        <section class="about-section" id="jobForm" style="display: none;">
+            <div class="form-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+                <h2><i class="fas fa-briefcase"></i> Job Application Form</h2>
+                <button class="btn-outline" id="backToSelectionJob">
+                    <i class="fas fa-arrow-left"></i> Back to Selection
+                </button>
+            </div>
+            
+            <div class="form-info" style="background-color: var(--light-blue); padding: 20px; border-radius: 10px; margin-bottom: 30px;">
+                <h4><i class="fas fa-info-circle"></i> Important Information</h4>
+                <p>This form will send your job application directly to our Human Resources department via WhatsApp (+233509970363).</p>
+                <p><strong>Required for Final Hiring:</strong> CV, Certificates, Teaching License (if applicable), References</p>
+            </div>
+            
+            <form id="jobApplicationForm">
+                <div class="form-grid">
+                    <!-- Personal Information -->
+                    <div class="form-section">
+                        <h3><i class="fas fa-user-tie"></i> Personal Information</h3>
+                        
+                        <div class="form-group">
+                            <label for="applicantFullName">Full Name *</label>
+                            <input type="text" id="applicantFullName" name="applicantFullName" required placeholder="Enter your full name">
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="applicantGender">Gender *</label>
+                                <select id="applicantGender" name="applicantGender" required>
+                                    <option value="">Select Gender</option>
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                    <option value="Prefer not to say">Prefer not to say</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="applicantDateOfBirth">Date of Birth *</label>
+                                <input type="date" id="applicantDateOfBirth" name="applicantDateOfBirth" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="applicantNationality">Nationality *</label>
+                            <input type="text" id="applicantNationality" name="applicantNationality" required value="Ghanaian" placeholder="e.g., Ghanaian">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="applicantPhone">Phone Number (WhatsApp) *</label>
+                            <input type="tel" id="applicantPhone" name="applicantPhone" required placeholder="+233XXXXXXXXX">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="applicantEmail">Email Address *</label>
+                            <input type="email" id="applicantEmail" name="applicantEmail" required placeholder="your.email@example.com">
+                        </div>
+                    </div>
+                    
+                    <!-- Job Application Details -->
+                    <div class="form-section">
+                        <h3><i class="fas fa-briefcase"></i> Job Details</h3>
+                        
+                        <div class="form-group">
+                            <label for="positionApplied">Position Applied For *</label>
+                            <select id="positionApplied" name="positionApplied" required>
+                                <option value="">Select Position</option>
+                                <option value="Mathematics Teacher (JHS)">Mathematics Teacher (JHS)</option>
+                                <option value="Primary School Teacher">Primary School Teacher</option>
+                                <option value="Pre-School Teacher">Pre-School Teacher</option>
+                                <option value="Science Teacher">Science Teacher</option>
+                                <option value="English Teacher">English Teacher</option>
+                                <option value="ICT Teacher">ICT Teacher</option>
+                                <option value="Administrative Staff">Administrative Staff</option>
+                                <option value="IT Support Specialist">IT Support Specialist</option>
+                                <option value="Accountant">Accountant</option>
+                                <option value="Other">Other (Specify in Comments)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="employmentType">Employment Type *</label>
+                            <select id="employmentType" name="employmentType" required>
+                                <option value="">Select Type</option>
+                                <option value="Full-time">Full-time</option>
+                                <option value="Part-time">Part-time</option>
+                                <option value="Contract">Contract</option>
+                                <option value="Temporary">Temporary</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="availableStartDate">Available Start Date *</label>
+                            <input type="date" id="availableStartDate" name="availableStartDate" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="expectedSalary">Expected Salary Range (GHS)</label>
+                            <input type="text" id="expectedSalary" name="expectedSalary" placeholder="e.g., 2000-2500">
+                        </div>
+                    </div>
+                    
+                    <!-- Educational Background -->
+                    <div class="form-section">
+                        <h3><i class="fas fa-graduation-cap"></i> Educational Background</h3>
+                        
+                        <div class="form-group">
+                            <label for="highestQualification">Highest Qualification *</label>
+                            <select id="highestQualification" name="highestQualification" required>
+                                <option value="">Select Qualification</option>
+                                <option value="PhD">PhD</option>
+                                <option value="Master's Degree">Master's Degree</option>
+                                <option value="Bachelor's Degree">Bachelor's Degree</option>
+                                <option value="HND">HND</option>
+                                <option value="Diploma">Diploma</option>
+                                <option value="Certificate">Certificate</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="fieldOfStudy">Field of Study *</label>
+                            <input type="text" id="fieldOfStudy" name="fieldOfStudy" required placeholder="e.g., Education, Mathematics, Computer Science">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="teachingLicense">Teaching License Number (If applicable)</label>
+                            <input type="text" id="teachingLicense" name="teachingLicense" placeholder="GES License Number">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="yearsOfExperience">Years of Teaching/Relevant Experience *</label>
+                            <select id="yearsOfExperience" name="yearsOfExperience" required>
+                                <option value="">Select Years</option>
+                                <option value="0-1 years">0-1 years</option>
+                                <option value="2-5 years">2-5 years</option>
+                                <option value="6-10 years">6-10 years</option>
+                                <option value="10+ years">10+ years</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Professional Information -->
+                    <div class="form-section">
+                        <h3><i class="fas fa-building"></i> Professional Information</h3>
+                        
+                        <div class="form-group">
+                            <label for="currentEmployer">Current/Most Recent Employer</label>
+                            <input type="text" id="currentEmployer" name="currentEmployer" placeholder="Name of current/last employer">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="currentPosition">Current/Most Recent Position</label>
+                            <input type="text" id="currentPosition" name="currentPosition" placeholder="Your position">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="skills">Key Skills & Competencies</label>
+                            <textarea id="skills" name="skills" rows="3" placeholder="List your key skills (e.g., Classroom Management, Curriculum Development, Technology Integration)"></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="whyYawAcademy">Why do you want to work at YAW ACADEMY? *</label>
+                            <textarea id="whyYawAcademy" name="whyYawAcademy" rows="3" required placeholder="Tell us why you're interested in joining our team"></textarea>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-actions" style="text-align: center; margin-top: 40px; padding-top: 30px; border-top: 2px solid var(--light-gray);">
+                    <button type="submit" class="btn-primary" style="padding: 15px 40px; font-size: 1.1rem;">
+                        <i class="fab fa-whatsapp"></i> Submit Job Application via WhatsApp
+                    </button>
+                    <p style="color: var(--gray); margin-top: 15px; font-size: 0.9rem;">
+                        <i class="fas fa-info-circle"></i> This will open WhatsApp with a pre-filled message for our HR Department
+                    </p>
+                </div>
+            </form>
+        </section>
+
+        <!-- Application Process Info -->
+        <section class="ethics-section" style="background-color: var(--light-blue); border-left: 5px solid var(--bright-blue); margin-top: 40px;">
+            <h2><i class="fas fa-question-circle"></i> Application Process & FAQ</h2>
+            
+            <div class="faq-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-top: 25px;">
+                <div class="faq-item">
+                    <h4><i class="fas fa-clock"></i> What happens after I submit?</h4>
+                    <p><strong>Student Applications:</strong> Our admissions team will contact you within 24 hours via WhatsApp to schedule an assessment/interview.</p>
+                    <p><strong>Job Applications:</strong> HR will review and contact shortlisted candidates within 2-3 business days.</p>
+                </div>
+                
+                <div class="faq-item">
+                    <h4><i class="fas fa-file"></i> What documents do I need?</h4>
+                    <p><strong>Students:</strong> Birth certificate, previous school reports, immunization records.</p>
+                    <p><strong>Job Applicants:</strong> CV, certificates, teaching license, references.</p>
+                </div>
+                
+                <div class="faq-item">
+                    <h4><i class="fas fa-calendar"></i> When can I start?</h4>
+                    <p>Student admissions are for Term 1 (September), Term 2 (January), or Term 3 (April). Job start dates are flexible based on position.</p>
+                </div>
+            </div>
+            
+            <div style="text-align: center; margin-top: 30px;">
+                <a href="contact.html" class="btn-outline">Contact Admissions Office</a>
+                <a href="careers.html" class="btn-secondary">View Current Job Openings</a>
+                <a href="levels.html" class="btn-primary">Learn About School Levels</a>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <div id="footer"></div>
+
+    <!-- JavaScript -->
+    <script src="js/auth.js"></script>
+    
+    <!-- Application Form JavaScript -->
+    <script>
+        // Application Type Selection
+        document.getElementById('studentApplicationBtn').addEventListener('click', function() {
+            document.querySelector('.values-grid').style.display = 'none';
+            document.getElementById('studentForm').style.display = 'block';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        
+        document.getElementById('jobApplicationBtn').addEventListener('click', function() {
+            document.querySelector('.values-grid').style.display = 'none';
+            document.getElementById('jobForm').style.display = 'block';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        
+        // Back to Selection
+        document.getElementById('backToSelection').addEventListener('click', function() {
+            document.querySelector('.values-grid').style.display = 'grid';
+            document.getElementById('studentForm').style.display = 'none';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        
+        document.getElementById('backToSelectionJob').addEventListener('click', function() {
+            document.querySelector('.values-grid').style.display = 'grid';
+            document.getElementById('jobForm').style.display = 'none';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        
+        // Student Application Form Submission
+        document.getElementById('studentApplicationForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Collect form data
+            const formData = {
+                studentFullName: document.getElementById('studentFullName').value,
+                studentDateOfBirth: document.getElementById('studentDateOfBirth').value,
+                studentGender: document.getElementById('studentGender').value,
+                studentNationality: document.getElementById('studentNationality').value,
+                previousSchool: document.getElementById('previousSchool').value,
+                parentFullName: document.getElementById('parentFullName').value,
+                parentRelationship: document.getElementById('parentRelationship').value,
+                parentOccupation: document.getElementById('parentOccupation').value,
+                parentPhone: document.getElementById('parentPhone').value,
+                parentEmail: document.getElementById('parentEmail').value,
+                admissionLevel: document.getElementById('admissionLevel').value,
+                admissionTerm: document.getElementById('admissionTerm').value,
+                howYouHeard: document.getElementById('howYouHeard').value,
+                specialNeeds: document.getElementById('specialNeeds').value,
+                additionalInfo: document.getElementById('additionalInfo').value
+            };
+            
+            // Format date for display
+            const dob = new Date(formData.studentDateOfBirth);
+            const formattedDOB = dob.toLocaleDateString('en-GB', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric'
+            });
+            
+            // Create structured WhatsApp message
+            const message = `📚 *YAW ACADEMY STUDENT APPLICATION*\n\n` +
+                           `*STUDENT INFORMATION*\n` +
+                           `Full Name: ${formData.studentFullName}\n` +
+                           `Date of Birth: ${formattedDOB}\n` +
+                           `Gender: ${formData.studentGender}\n` +
+                           `Nationality: ${formData.studentNationality}\n` +
+                           `Previous School: ${formData.previousSchool || 'N/A'}\n\n` +
+                           `*PARENT/GUARDIAN INFORMATION*\n` +
+                           `Name: ${formData.parentFullName}\n` +
+                           `Relationship: ${formData.parentRelationship}\n` +
+                           `Occupation: ${formData.parentOccupation || 'N/A'}\n` +
+                           `Phone: ${formData.parentPhone}\n` +
+                           `Email: ${formData.parentEmail || 'N/A'}\n\n` +
+                           `*ADMISSION DETAILS*\n` +
+                           `Desired Level: ${formData.admissionLevel}\n` +
+                           `Desired Term: ${formData.admissionTerm}\n` +
+                           `How they heard about us: ${formData.howYouHeard || 'N/A'}\n\n` +
+                           `*ADDITIONAL INFORMATION*\n` +
+                           `Special Needs: ${formData.specialNeeds || 'None'}\n` +
+                           `Additional Info: ${formData.additionalInfo || 'None'}\n\n` +
+                           `*APPLICATION SUBMITTED*\n` +
+                           `Date: ${new Date().toLocaleDateString('en-GB')}\n` +
+                           `Time: ${new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`;
+            
+            // Encode message for WhatsApp URL
+            const encodedMessage = encodeURIComponent(message);
+            const whatsappNumber = '233548501161'; // Student application number
+            const whatsappURL = `https://wa.me/${whatsappNumber}?text=${encodedMessage}`;
+            
+            // Open WhatsApp
+            window.open(whatsappURL, '_blank');
+            
+            // Show success message
+            alert('✅ Application form completed! Opening WhatsApp to send to Admissions Office...');
+            
+            // Reset form
+            document.getElementById('studentApplicationForm').reset();
+            
+            // Return to selection
+            document.querySelector('.values-grid').style.display = 'grid';
+            document.getElementById('studentForm').style.display = 'none';
+        });
+        
+        // Job Application Form Submission
+        document.getElementById('jobApplicationForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Collect form data
+            const formData = {
+                applicantFullName: document.getElementById('applicantFullName').value,
+                applicantGender: document.getElementById('applicantGender').value,
+                applicantDateOfBirth: document.getElementById('applicantDateOfBirth').value,
+                applicantNationality: document.getElementById('applicantNationality').value,
+                applicantPhone: document.getElementById('applicantPhone').value,
+                applicantEmail: document.getElementById('applicantEmail').value,
+                positionApplied: document.getElementById('positionApplied').value,
+                employmentType: document.getElementById('employmentType').value,
+                availableStartDate: document.getElementById('availableStartDate').value,
+                expectedSalary: document.getElementById('expectedSalary').value,
+                highestQualification: document.getElementById('highestQualification').value,
+                fieldOfStudy: document.getElementById('fieldOfStudy').value,
+                teachingLicense: document.getElementById('teachingLicense').value,
+                yearsOfExperience: document.getElementById('yearsOfExperience').value,
+                currentEmployer: document.getElementById('currentEmployer').value,
+                currentPosition: document.getElementById('currentPosition').value,
+                skills: document.getElementById('skills').value,
+                whyYawAcademy: document.getElementById('whyYawAcademy').value
+            };
+            
+            // Format dates for display
+            const dob = new Date(formData.applicantDateOfBirth);
+            const formattedDOB = dob.toLocaleDateString('en-GB', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric'
+            });
+            
+            const startDate = new Date(formData.availableStartDate);
+            const formattedStartDate = startDate.toLocaleDateString('en-GB', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric'
+            });
+            
+            // Create structured WhatsApp message
+            const message = `💼 *YAW ACADEMY JOB APPLICATION*\n\n` +
+                           `*PERSONAL INFORMATION*\n` +
+                           `Full Name: ${formData.applicantFullName}\n` +
+                           `Gender: ${formData.applicantGender}\n` +
+                           `Date of Birth: ${formattedDOB}\n` +
+                           `Nationality: ${formData.applicantNationality}\n` +
+                           `Phone: ${formData.applicantPhone}\n` +
+                           `Email: ${formData.applicantEmail}\n\n` +
+                           `*JOB DETAILS*\n` +
+                           `Position Applied: ${formData.positionApplied}\n` +
+                           `Employment Type: ${formData.employmentType}\n` +
+                           `Available Start Date: ${formattedStartDate}\n` +
+                           `Expected Salary: ${formData.expectedSalary || 'Negotiable'}\n\n` +
+                           `*EDUCATIONAL BACKGROUND*\n` +
+                           `Highest Qualification: ${formData.highestQualification}\n` +
+                           `Field of Study: ${formData.fieldOfStudy}\n` +
+                           `Teaching License: ${formData.teachingLicense || 'N/A'}\n` +
+                           `Years of Experience: ${formData.yearsOfExperience}\n\n` +
+                           `*PROFESSIONAL INFORMATION*\n` +
+                           `Current Employer: ${formData.currentEmployer || 'N/A'}\n` +
+                           `Current Position: ${formData.currentPosition || 'N/A'}\n` +
+                           `Key Skills: ${formData.skills || 'N/A'}\n` +
+                           `Why YAW ACADEMY: ${formData.whyYawAcademy}\n\n` +
+                           `*APPLICATION SUBMITTED*\n` +
+                           `Date: ${new Date().toLocaleDateString('en-GB')}\n` +
+                           `Time: ${new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`;
+            
+            // Encode message for WhatsApp URL
+            const encodedMessage = encodeURIComponent(message);
+            const whatsappNumber = '233509970363'; // Job application number
+            const whatsappURL = `https://wa.me/${whatsappNumber}?text=${encodedMessage}`;
+            
+            // Open WhatsApp
+            window.open(whatsappURL, '_blank');
+            
+            // Show success message
+            alert('✅ Job application completed! Opening WhatsApp to send to HR Department...');
+            
+            // Reset form
+            document.getElementById('jobApplicationForm').reset();
+            
+            // Return to selection
+            document.querySelector('.values-grid').style.display = 'grid';
+            document.getElementById('jobForm').style.display = 'none';
+        });
+        
+        // Set default dates
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set today's date for available start date
+            const today = new Date();
+            const formattedToday = today.toISOString().split('T')[0];
+            
+            // Set default date for student date of birth (5 years ago)
+            const fiveYearsAgo = new Date();
+            fiveYearsAgo.setFullYear(today.getFullYear() - 5);
+            const formattedFiveYearsAgo = fiveYearsAgo.toISOString().split('T')[0];
+            
+            // Set default date for job applicant date of birth (25 years ago)
+            const twentyFiveYearsAgo = new Date();
+            twentyFiveYearsAgo.setFullYear(today.getFullYear() - 25);
+            const formattedTwentyFiveYearsAgo = twentyFiveYearsAgo.toISOString().split('T')[0];
+            
+            // Set min dates
+            document.getElementById('studentDateOfBirth').max = formattedToday;
+            document.getElementById('applicantDateOfBirth').max = formattedToday;
+            document.getElementById('availableStartDate').min = formattedToday;
+            
+            // Set default values
+            document.getElementById('studentDateOfBirth').value = formattedFiveYearsAgo;
+            document.getElementById('applicantDateOfBirth').value = formattedTwentyFiveYearsAgo;
+            document.getElementById('availableStartDate').value = formattedToday;
+        });
+    </script>
+    
+    <!-- Hamburger Menu JavaScript -->
+    <script>
+        // Hamburger menu functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const menuToggle = document.getElementById('menuToggle');
+            const menuIcon = document.getElementById('menuIcon');
+            const sidebarMenu = document.getElementById('sidebarMenu');
+            const sidebarOverlay = document.getElementById('sidebarOverlay');
+            const sidebarClose = document.getElementById('sidebarClose');
+            
+            // Open sidebar menu
+            menuToggle.addEventListener('click', function() {
+                sidebarMenu.classList.add('open');
+                sidebarOverlay.style.display = 'block';
+                menuIcon.classList.remove('fa-bars');
+                menuIcon.classList.add('fa-times');
+                document.body.style.overflow = 'hidden'; // Prevent scrolling
+            });
+            
+            // Close sidebar menu with X button
+            sidebarClose.addEventListener('click', function() {
+                closeSidebar();
+            });
+            
+            // Close sidebar menu with overlay click
+            sidebarOverlay.addEventListener('click', function() {
+                closeSidebar();
+            });
+            
+            // Close sidebar with Escape key
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    closeSidebar();
+                }
+            });
+            
+            // Close sidebar function
+            function closeSidebar() {
+                sidebarMenu.classList.remove('open');
+                sidebarOverlay.style.display = 'none';
+                menuIcon.classList.remove('fa-times');
+                menuIcon.classList.add('fa-bars');
+                document.body.style.overflow = ''; // Restore scrolling
+            }
+            
+            // Set active link in sidebar based on current page
+            const currentPage = window.location.pathname.split('/').pop();
+            const sidebarLinks = document.querySelectorAll('.sidebar-nav a');
+            
+            sidebarLinks.forEach(link => {
+                const linkPage = link.getAttribute('href');
+                if (linkPage === currentPage || 
+                    (currentPage === '' && linkPage === 'index.html') ||
+                    (currentPage === 'index.html' && linkPage === 'index.html')) {
+                    link.classList.add('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

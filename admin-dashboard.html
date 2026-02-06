@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YAW ACADEMY | Admin Dashboard</title>
+    <!-- Add "css/" before each filename -->
+    <link rel="stylesheet" href="css/layout-components.css">
+    <link rel="stylesheet" href="css/pages-content.css">
+    <link rel="stylesheet" href="css/login-dashboard.css">
+    <link rel="stylesheet" href="css/results-reportcards.css">
+    <link rel="stylesheet" href="css/announcements.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
+    <!-- Chart.js for statistics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- ADMIN HEADER -->
+    <header class="admin-header">
+        <div class="container header-container">
+            <!-- HAMBURGER MENU BUTTON ADDED HERE -->
+            <button class="sidebar-toggle" id="sidebarToggle">
+                <i class="fas fa-bars" id="sidebarIcon"></i>
+            </button>
+            <div class="logo-area">
+                <img src="images/logo.png" alt="YAW ACADEMY Logo" class="logo">
+                <div class="logo-text">
+                    <h1>YAW ACADEMY</h1>
+                    <p class="motto">Admin Dashboard</p>
+                </div>
+            </div>
+            
+            <div class="admin-user-info">
+                <div class="user-profile">
+                    <div class="user-avatar">
+                        <i class="fas fa-user-shield"></i>
+                    </div>
+                    <div class="user-details">
+                        <span id="adminName">Loading...</span>
+                        <small id="adminEmail">admin@yawacademy.edu.gh</small>
+                    </div>
+                </div>
+                <button onclick="logoutUser()" class="btn-logout">
+                    <i class="fas fa-sign-out-alt"></i> <span class="logout-text">Logout</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- SIDEBAR OVERLAY ADDED HERE (for mobile) -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- DASHBOARD LAYOUT -->
+    <div class="dashboard-container">
+        <!-- SIDEBAR (ID ADDED HERE) -->
+        <aside class="dashboard-sidebar" id="dashboardSidebar">
+            <nav class="sidebar-nav">
+                <ul>
+                    <li>
+                        <a href="#dashboard" class="active" data-section="dashboard">
+                            <i class="fas fa-tachometer-alt"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#announcements" data-section="announcements">
+                            <i class="fas fa-bullhorn"></i>
+                            <span>Announcements</span>
+                            <span class="badge" id="announcementCount">0</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#students" data-section="students">
+                            <i class="fas fa-user-graduate"></i>
+                            <span>Students</span>
+                            <span class="badge" id="studentCount">0</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#teachers" data-section="teachers">
+                            <i class="fas fa-chalkboard-teacher"></i>
+                            <span>Teachers</span>
+                            <span class="badge" id="teacherCount">0</span>
+                        </a>
+                    </li>
+                    <li>
+                        <!-- FIXED: Changed from "school results.html" to "school-results.html" -->
+                        <a href="school-results.html" onclick="return openResultsPage()">
+                            <i class="fas fa-chart-bar"></i>
+                            <span>Results</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#settings" data-section="settings">
+                            <i class="fas fa-cog"></i>
+                            <span>Settings</span>
+                        </a>
+                    </li>
+                </ul>
+                
+                <div class="sidebar-footer">
+                    <div class="system-status">
+                        <i class="fas fa-circle" style="color: #4CAF50;"></i>
+                        <span>System Online</span>
+                    </div>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- MAIN CONTENT AREA -->
+        <main class="dashboard-main">
+            <!-- Messages Container -->
+            <div id="messages"></div>
+            
+            <!-- Loading Indicator -->
+            <div id="loading" class="loading-indicator">
+                <i class="fas fa-spinner fa-spin"></i> Loading Dashboard...
+            </div>
+
+            <!-- DASHBOARD SECTION (Default View) -->
+            <section id="dashboardSection" class="dashboard-section active">
+                <div class="section-header">
+                    <h1><i class="fas fa-tachometer-alt"></i> Admin Dashboard</h1>
+                    <p>Welcome back! Here's an overview of your school management system.</p>
+                </div>
+
+                <!-- STATISTICS CARDS -->
+                <div class="stats-grid">
+                    <div class="stat-card primary">
+                        <div class="stat-icon">
+                            <i class="fas fa-user-graduate"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="totalStudents">0</h3>
+                            <p>Total Students</p>
+                        </div>
+                        <a href="#students" class="stat-link">View All <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                    
+                    <div class="stat-card success">
+                        <div class="stat-icon">
+                            <i class="fas fa-chalkboard-teacher"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="totalTeachers">0</h3>
+                            <p>Total Teachers</p>
+                        </div>
+                        <a href="#teachers" class="stat-link">View All <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                    
+                    <div class="stat-card warning">
+                        <div class="stat-icon">
+                            <i class="fas fa-school"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="totalClasses">12</h3>
+                            <p>Classes</p>
+                        </div>
+                        <a href="#classes" class="stat-link">View <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                    
+                    <div class="stat-card info">
+                        <div class="stat-icon">
+                            <i class="fas fa-bullhorn"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="totalAnnouncements">0</h3>
+                            <p>Announcements</p>
+                        </div>
+                        <a href="#announcements" class="stat-link">Manage <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                </div>
+
+                <!-- STUDENT ENROLLMENT TABLE -->
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-chart-line"></i> Student Enrollment by Academic Year</h3>
+                        <button class="btn-primary btn-sm" onclick="refreshEnrollmentTable()">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Academic Year</th>
+                                        <th>Students Added</th>
+                                        <th>Students Removed</th>
+                                        <th>Net Change</th>
+                                        <th>Year-End Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="enrollmentTableBody">
+                                    <tr>
+                                        <td colspan="5" class="text-center">
+                                            <i class="fas fa-spinner fa-spin"></i> Loading enrollment data...
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="table-info">
+                            <p><i class="fas fa-info-circle"></i> Data is automatically generated from student records.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ANNOUNCEMENTS SECTION -->
+            <section id="announcementsSection" class="dashboard-section">
+                <div class="section-header">
+                    <h1><i class="fas fa-bullhorn"></i> Announcements Management</h1>
+                    <p>Create and manage school announcements for students, teachers, or the public.</p>
+                    <div class="section-actions">
+                        <button class="btn-primary" onclick="showCreateAnnouncementModal()">
+                            <i class="fas fa-plus"></i> Create Announcement
+                        </button>
+                        <button class="btn-outline" onclick="loadAdminAnnouncements()">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Announcements Table -->
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <h3>All Announcements</h3>
+                        <div class="table-info">
+                            Showing <span id="announcementsShowing">0</span> announcements
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th width="50">#</th>
+                                        <th>Announcement</th>
+                                        <th width="120">Audience</th>
+                                        <th width="120">Category</th>
+                                        <th width="120">Date</th>
+                                        <th width="120">Author</th>
+                                        <th width="80">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="announcementsList">
+                                    <tr>
+                                        <td colspan="7" class="text-center">
+                                            <i class="fas fa-spinner fa-spin"></i> Loading announcements...
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="table-footer">
+                            <p><i class="fas fa-info-circle"></i> Announcements are immediately visible to the selected audience.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- STUDENTS SECTION (Hidden by Default) -->
+            <section id="studentsSection" class="dashboard-section">
+                <div class="section-header">
+                    <h1><i class="fas fa-user-graduate"></i> Student Management</h1>
+                    <p>Manage all student records, enrollments, and profiles.</p>
+                    <div class="section-actions">
+                        <button class="btn-primary" onclick="showAddStudentModal()">
+                            <i class="fas fa-user-plus"></i> Add New Student
+                        </button>
+                        <button class="btn-outline">
+                            <i class="fas fa-file-export"></i> Export Students
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Student Filters -->
+                <div class="filters-card">
+                    <div class="filter-group">
+                        <label><i class="fas fa-filter"></i> Filter by Class:</label>
+                        <select id="filterClass">
+                            <option value="all">All Classes</option>
+                            <option value="creche">Crèche</option>
+                            <option value="nursery1">Nursery 1</option>
+                            <option value="nursery2">Nursery 2</option>
+                            <option value="kg1">Kindergarten 1</option>
+                            <option value="kg2">Kindergarten 2</option>
+                            <option value="basic1">Basic 1</option>
+                            <option value="basic2">Basic 2</option>
+                            <option value="basic3">Basic 3</option>
+                            <option value="basic4">Basic 4</option>
+                            <option value="basic5">Basic 5</option>
+                            <option value="basic6">Basic 6</option>
+                            <option value="jhs1">JHS 1</option>
+                            <option value="jhs2">JHS 2</option>
+                            <option value="jhs3">JHS 3</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label><i class="fas fa-search"></i> Search:</label>
+                        <input type="text" id="searchStudents" placeholder="Search by name, ID, or parent phone...">
+                    </div>
+                    <button class="btn-primary" onclick="loadStudents()">
+                        <i class="fas fa-sync-alt"></i> Apply Filters
+                    </button>
+                </div>
+                
+                <!-- Students Table -->
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <h3>Student List</h3>
+                        <div class="table-info">
+                            Showing <span id="studentsShowing">0</span> of <span id="studentsTotal">0</span> students
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Student ID</th>
+                                        <th>Name</th>
+                                        <th>Class</th>
+                                        <th>Gender</th>
+                                        <th>Parent Phone</th>
+                                        <th>Date Added</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="studentsTableBody">
+                                    <!-- Students will be loaded here -->
+                                    <tr>
+                                        <td colspan="7" class="text-center">
+                                            <i class="fas fa-spinner fa-spin"></i> Loading students...
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="table-footer">
+                            <div class="pagination" id="studentsPagination">
+                                <!-- Pagination will be added here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TEACHERS SECTION (Hidden by Default) -->
+            <section id="teachersSection" class="dashboard-section">
+                <div class="section-header">
+                    <h1><i class="fas fa-chalkboard-teacher"></i> Teacher Management</h1>
+                    <p>Manage teacher profiles, assignments, and access.</p>
+                    <div class="section-actions">
+                        <button class="btn-primary" onclick="showCreateTeacherModal()">
+                            <i class="fas fa-user-plus"></i> Add New Teacher
+                        </button>
+                        <button class="btn-outline">
+                            <i class="fas fa-file-export"></i> Export Teachers
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Teacher Filters -->
+                <div class="filters-card">
+                    <div class="filter-group">
+                        <label><i class="fas fa-filter"></i> Filter by Class:</label>
+                        <select id="filterTeacherClass">
+                            <option value="all">All Classes</option>
+                            <option value="creche">Crèche</option>
+                            <option value="nursery1">Nursery 1</option>
+                            <option value="nursery2">Nursery 2</option>
+                            <option value="kg1">Kindergarten 1</option>
+                            <option value="kg2">Kindergarten 2</option>
+                            <option value="basic1">Basic 1</option>
+                            <option value="basic2">Basic 2</option>
+                            <option value="basic3">Basic 3</option>
+                            <option value="basic4">Basic 4</option>
+                            <option value="basic5">Basic 5</option>
+                            <option value="basic6">Basic 6</option>
+                            <option value="jhs1">JHS 1</option>
+                            <option value="jhs2">JHS 2</option>
+                            <option value="jhs3">JHS 3</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label><i class="fas fa-search"></i> Search:</label>
+                        <input type="text" id="searchTeachers" placeholder="Search by name, email, or phone...">
+                    </div>
+                    <button class="btn-primary" onclick="loadTeachers()">
+                        <i class="fas fa-sync-alt"></i> Apply Filters
+                    </button>
+                </div>
+                
+                <!-- Teachers Table -->
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <h3>Teacher List</h3>
+                        <div class="table-info">
+                            Showing <span id="teachersShowing">0</span> of <span id="teachersTotal">0</span> teachers
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Teacher ID</th>
+                                        <th>Name</th>
+                                        <th>Gender</th>
+                                        <th>Assigned Classes</th>
+                                        <th>Email</th>
+                                        <th>Phone</th>
+                                        <th>Date Added</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="teachersTableBody">
+                                    <tr>
+                                        <td colspan="8" class="text-center">
+                                            <i class="fas fa-spinner fa-spin"></i> Loading teachers...
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="table-footer">
+                            <div class="pagination" id="teachersPagination">
+                                <!-- Pagination will be added here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SETTINGS SECTION -->
+            <section id="settingsSection" class="dashboard-section">
+                <div class="placeholder-content">
+                    <i class="fas fa-cog"></i>
+                    <h3>System Settings</h3>
+                    <p>Coming soon...</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- MODALS (Hidden by Default) -->
+    
+    <!-- Create Announcement Modal -->
+    <div id="createAnnouncementModal" class="modal">
+        <div class="modal-content" style="max-width: 600px;">
+            <div class="modal-header">
+                <h2><i class="fas fa-bullhorn"></i> Create Announcement</h2>
+                <button class="modal-close" onclick="closeModal('createAnnouncementModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="createAnnouncementForm">
+                    <div class="form-group">
+                        <label for="announcementTitle">Title *</label>
+                        <input type="text" id="announcementTitle" required placeholder="Enter announcement title">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="announcementMessage">Message *</label>
+                        <textarea id="announcementMessage" rows="5" required placeholder="Enter announcement details..."></textarea>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="announcementAudience">Audience *</label>
+                            <select id="announcementAudience" required>
+                                <option value="public">Public (Everyone)</option>
+                                <option value="student">Students Only</option>
+                                <option value="teacher">Teachers Only</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="announcementCategory">Category *</label>
+                            <select id="announcementCategory" required>
+                                <option value="General">General</option>
+                                <option value="Events">Events</option>
+                                <option value="Holidays">Holidays</option>
+                                <option value="PTA Meetings">PTA Meetings</option>
+                                <option value="Examinations">Examinations</option>
+                                <option value="Sports">Sports</option>
+                                <option value="Academic">Academic</option>
+                                <option value="Urgent">Urgent</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-note">
+                        <i class="fas fa-info-circle"></i>
+                        <p>
+                            <strong>Public:</strong> Visible to everyone on homepage<br>
+                            <strong>Students:</strong> Only visible to students<br>
+                            <strong>Teachers:</strong> Only visible to teachers
+                        </p>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-outline" onclick="closeModal('createAnnouncementModal')">Cancel</button>
+                <button type="button" class="btn-primary" onclick="createAnnouncement()">Publish Announcement</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create User Modal -->
+    <div id="createUserModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-user-plus"></i> Create New User</h2>
+                <button class="modal-close" onclick="closeModal('createUserModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="createUserForm">
+                    <div class="form-group">
+                        <label for="userEmail">Email Address *</label>
+                        <input type="email" id="userEmail" required placeholder="user@example.com">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="userRole">User Role *</label>
+                        <select id="userRole" required>
+                            <option value="">Select Role</option>
+                            <option value="student">Student</option>
+                            <option value="parent">Parent</option>
+                            <option value="teacher">Teacher</option>
+                            <option value="admin">Administrator</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="userName">Full Name</label>
+                        <input type="text" id="userName" placeholder="Enter full name">
+                    </div>
+                    
+                    <!-- Student-specific fields -->
+                    <div id="studentFields" style="display: none;">
+                        <div class="form-group">
+                            <label for="studentGender">Gender *</label>
+                            <select id="studentGender" required>
+                                <option value="">Select Gender</option>
+                                <option value="male">Male</option>
+                                <option value="female">Female</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="studentDOB">Date of Birth *</label>
+                            <input type="date" id="studentDOB" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="studentClass">Class *</label>
+                            <select id="studentClass" required>
+                                <option value="">Select Class</option>
+                                <option value="creche">Crèche</option>
+                                <option value="nursery1">Nursery 1</option>
+                                <option value="nursery2">Nursery 2</option>
+                                <option value="kg1">Kindergarten 1</option>
+                                <option value="kg2">Kindergarten 2</option>
+                                <option value="basic1">Basic 1</option>
+                                <option value="basic2">Basic 2</option>
+                                <option value="basic3">Basic 3</option>
+                                <option value="basic4">Basic 4</option>
+                                <option value="basic5">Basic 5</option>
+                                <option value="basic6">Basic 6</option>
+                                <option value="jhs1">JHS 1</option>
+                                <option value="jhs2">JHS 2</option>
+                                <option value="jhs3">JHS 3</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- In the Create User Modal - Change teacherGender to teacherGenderUser -->
+                    <div id="teacherFields" style="display: none;">
+                        <div class="form-group">
+                            <label for="teacherGenderUser">Gender</label>
+                            <select id="teacherGenderUser">
+                                <option value="">Select Gender</option>
+                                <option value="male">Male</option>
+                                <option value="female">Female</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="teacherAssignedClass">Assigned Class</label>
+                            <select id="teacherAssignedClass">
+                                <option value="">Select Class</option>
+                                <option value="creche">Crèche</option>
+                                <option value="nursery1">Nursery 1</option>
+                                <option value="nursery2">Nursery 2</option>
+                                <option value="kg1">Kindergarten 1</option>
+                                <option value="kg2">Kindergarten 2</option>
+                                <option value="basic1">Basic 1</option>
+                                <option value="basic2">Basic 2</option>
+                                <option value="basic3">Basic 3</option>
+                                <option value="basic4">Basic 4</option>
+                                <option value="basic5">Basic 5</option>
+                                <option value="basic6">Basic 6</option>
+                                <option value="jhs1">JHS 1</option>
+                                <option value="jhs2">JHS 2</option>
+                                <option value="jhs3">JHS 3</option>
+                            </select>
+                            <small class="form-note-text">Select one class only</small>
+                        </div>
+                    </div>
+                    <!-- Password field for all users -->
+                    <div class="form-group">
+                        <label for="userPassword">Password *</label>
+                        <input type="password" id="userPassword" required placeholder="Enter password for user">
+                        <small class="form-note-text">Minimum 6 characters</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="userPhone">Phone Number</label>
+                        <input type="tel" id="userPhone" placeholder="Enter phone number">
+                    </div>
+                    
+                    <div class="form-note">
+                        <i class="fas fa-info-circle"></i>
+                        <p>The user will be able to log in immediately with the provided credentials.</p>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-outline" onclick="closeModal('createUserModal')">Cancel</button>
+                <button type="button" class="btn-primary" onclick="createNewUser()">Create User</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Student Modal -->
+    <div id="addStudentModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-user-plus"></i> Add New Student</h2>
+                <button class="modal-close" onclick="closeModal('addStudentModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="addStudentForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="studentFirstName">First Name *</label>
+                            <input type="text" id="studentFirstName" required placeholder="First name">
+                        </div>
+                        <div class="form-group">
+                            <label for="studentLastName">Last Name *</label>
+                            <input type="text" id="studentLastName" required placeholder="Last name">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="newStudentGender">Gender *</label>
+                            <select id="newStudentGender" required>
+                                <option value="">Select Gender</option>
+                                <option value="male">Male</option>
+                                <option value="female">Female</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="newStudentDOB">Date of Birth *</label>
+                            <input type="date" id="newStudentDOB" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="newStudentClass">Class *</label>
+                        <select id="newStudentClass" required>
+                            <option value="">Select Class</option>
+                            <option value="creche">Crèche</option>
+                            <option value="nursery1">Nursery 1</option>
+                            <option value="nursery2">Nursery 2</option>
+                            <option value="kg1">Kindergarten 1</option>
+                            <option value="kg2">Kindergarten 2</option>
+                            <option value="basic1">Basic 1</option>
+                            <option value="basic2">Basic 2</option>
+                            <option value="basic3">Basic 3</option>
+                            <option value="basic4">Basic 4</option>
+                            <option value="basic5">Basic 5</option>
+                            <option value="basic6">Basic 6</option>
+                            <option value="jhs1">JHS 1</option>
+                            <option value="jhs2">JHS 2</option>
+                            <option value="jhs3">JHS 3</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="studentEmail">Email Address</label>
+                            <input type="email" id="studentEmail" placeholder="student@email.com">
+                        </div>
+                        <div class="form-group">
+                            <label for="studentPassword">Password *</label>
+                            <input type="password" id="studentPassword" required placeholder="Password for login">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="studentParentPhone">Parent/Guardian Phone *</label>
+                        <input type="tel" id="studentParentPhone" required placeholder="+233XXXXXXXXX">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="studentAddress">Address</label>
+                        <textarea id="studentAddress" rows="2" placeholder="Residential address"></textarea>
+                    </div>
+                    
+                    <div class="form-note">
+                        <i class="fas fa-info-circle"></i>
+                        <p>Student will be able to log in immediately with the provided credentials.</p>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-outline" onclick="closeModal('addStudentModal')">Cancel</button>
+                <button type="button" class="btn-primary" onclick="saveNewStudent()">Save Student</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Teacher Modal -->
+    <div id="createTeacherModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-chalkboard-teacher"></i> Add New Teacher</h2>
+                <button class="modal-close" onclick="closeModal('createTeacherModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="createTeacherForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="teacherFirstName">First Name *</label>
+                            <input type="text" id="teacherFirstName" required placeholder="First name">
+                        </div>
+                        <div class="form-group">
+                            <label for="teacherLastName">Last Name *</label>
+                            <input type="text" id="teacherLastName" required placeholder="Last name">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="teacherGender">Gender *</label>
+                            <select id="teacherGender" required>
+                                <option value="">Select Gender</option>
+                                <option value="male">Male</option>
+                                <option value="female">Female</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="teacherQualification">Qualification *</label>
+                            <select id="teacherQualification" required>
+                                <!-- Options will be populated by JavaScript -->
+                                <option value="">Select Qualification *</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="teacherAssignedClasses">Assigned Class *</label>
+                            <select id="teacherAssignedClasses" required>
+                                <option value="">Select Class</option>
+                                <option value="creche">Crèche</option>
+                                <option value="nursery1">Nursery 1</option>
+                                <option value="nursery2">Nursery 2</option>
+                                <option value="kg1">Kindergarten 1</option>
+                                <option value="kg2">Kindergarten 2</option>
+                                <option value="basic1">Basic 1</option>
+                                <option value="basic2">Basic 2</option>
+                                <option value="basic3">Basic 3</option>
+                                <option value="basic4">Basic 4</option>
+                                <option value="basic5">Basic 5</option>
+                                <option value="basic6">Basic 6</option>
+                                <option value="jhs1">JHS 1</option>
+                                <option value="jhs2">JHS 2</option>
+                                <option value="jhs3">JHS 3</option>
+                            </select>
+                            <small class="form-note-text">Select one class only</small>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="teacherSubjects">Subject Taught *</label>
+                            <select id="teacherSubjects" required>
+                                <!-- Options will be populated by JavaScript -->
+                                <option value="">Select Subject *</option>
+                            </select>
+                            <small class="form-note-text">Select the main subject</small>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="teacherEmail">Email Address *</label>
+                            <input type="email" id="teacherEmail" required placeholder="teacher@email.com">
+                        </div>
+                        <div class="form-group">
+                            <label for="teacherPassword">Password *</label>
+                            <input type="password" id="teacherPassword" required placeholder="Password for login">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="teacherPhone">Phone Number *</label>
+                            <input type="tel" id="teacherPhone" required placeholder="+233XXXXXXXXX">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="teacherAddress">Address (Optional)</label>
+                        <textarea id="teacherAddress" rows="2" placeholder="Residential address"></textarea>
+                    </div>
+                    
+                    <div class="form-note">
+                        <i class="fas fa-info-circle"></i>
+                        <p>Teacher will be able to log in immediately with the provided credentials.</p>
+                        <p><strong>Note:</strong> Qualification and Subject are required fields and will appear on the teacher's dashboard.</p>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-outline" onclick="closeModal('createTeacherModal')">Cancel</button>
+                <button type="button" class="btn-primary" onclick="saveNewTeacher()">Save Teacher</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-content">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Processing...</p>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="js/auth.js"></script>
+    <script src="js/admin.js"></script>
+    <script src="js/announcements.js"></script>
+    <script src="js/utils.js"></script>
+    <script>
+        // Helper function for opening results page
+        function openResultsPage() {
+            window.open('school-results.html', '_blank');
+            return false; // Prevent default link behavior
+        }
+        
+        // PART C: Wait for Firebase to be ready, then initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM loaded, checking auth state...');
+            
+            // Wait for auth to be ready
+            const unsubscribe = auth.onAuthStateChanged(async (user) => {
+                unsubscribe(); // Stop listening
+                
+                if (user) {
+                    console.log('User found:', user.email);
+                    // Small delay to ensure everything is loaded
+                    setTimeout(() => {
+                        initializeDashboard();
+                    }, 100);
+                } else {
+                    console.log('No user found, redirecting to login');
+                    window.location.href = 'login.html';
+                }
+            });
+            
+            // REMOVED THE DUPLICATE initializeSidebar() CALL
+            // The sidebar is now initialized automatically by utils.js
+        });
+    </script>
+</body>
+</html>

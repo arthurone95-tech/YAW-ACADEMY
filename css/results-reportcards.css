@@ -1,0 +1,1110 @@
+/* ============================================
+   RESULTS & REPORT CARDS STYLES
+   All styles related to student results
+   ============================================ */
+
+/* ===== 21. RESULTS MANAGEMENT SYSTEM STYLES ===== */
+/* Results Cards */
+.results-list {
+    display: grid;
+    gap: 20px;
+}
+
+.result-card {
+    background: white;
+    border: 1px solid #e0e0e0;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.result-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+}
+
+.result-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #eee;
+}
+
+.result-title h4 {
+    margin: 0;
+    color: #333;
+}
+
+.result-class {
+    background: #4CAF50;
+    color: white;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    margin-left: 10px;
+}
+
+.result-date {
+    color: #666;
+    font-size: 14px;
+}
+
+.result-body {
+    margin-bottom: 15px;
+}
+
+.result-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.stat-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.stat-item i {
+    font-size: 20px;
+    color: #4CAF50;
+    width: 30px;
+}
+
+.stat-label {
+    display: block;
+    font-size: 12px;
+    color: #666;
+}
+
+.stat-value {
+    display: block;
+    font-size: 18px;
+    font-weight: bold;
+    color: #333;
+}
+
+.performance-excellent { color: #4CAF50; }
+.performance-good { color: #FF9800; }
+.performance-average { color: #2196F3; }
+.performance-needs-improvement { color: #F44336; }
+
+.result-subjects-preview {
+    background: #f9f9f9;
+    padding: 10px 15px;
+    border-radius: 5px;
+    font-size: 14px;
+    color: #555;
+}
+
+.result-footer {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+}
+
+/* Subjects Form */
+.subjects-container {
+    margin: 20px 0;
+}
+
+.subject-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
+    gap: 10px;
+    align-items: center;
+    padding: 10px;
+    border-bottom: 1px solid #eee;
+}
+
+.subject-row.creche-subject {
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+}
+
+.subject-header-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
+    gap: 10px;
+    padding: 10px;
+    background: #f5f5f5;
+    font-weight: bold;
+    border-radius: 5px 5px 0 0;
+}
+
+.subject-name-col, .subject-score-col, .subject-total-col, .subject-remarks-col {
+    padding: 5px;
+}
+
+.subject-grades {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+}
+
+.grade-option {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+}
+
+.grade-option input[type="radio"] {
+    margin: 0;
+}
+
+/* Class Results Grid */
+.class-results-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.class-result-card {
+    background: white;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 15px;
+    text-align: center;
+    transition: all 0.3s;
+}
+
+.class-result-card:hover {
+    background: #f9f9f9;
+    border-color: #4CAF50;
+}
+
+.class-icon {
+    font-size: 30px;
+    color: #4CAF50;
+    margin-bottom: 10px;
+}
+
+.class-info h4 {
+    margin: 0 0 5px 0;
+    color: #333;
+}
+
+.class-info p {
+    margin: 0;
+    color: #666;
+    font-size: 14px;
+}
+
+/* Report Card Styles */
+.report-card {
+    background: white;
+    padding: 30px;
+    border: 2px solid #000;
+    font-family: 'Times New Roman', serif;
+}
+
+.report-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.report-header h2 {
+    margin: 0;
+    font-size: 28px;
+}
+
+.report-header h3 {
+    margin: 10px 0;
+    font-size: 20px;
+    border-bottom: 2px solid #000;
+    padding-bottom: 10px;
+}
+
+.report-details {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    margin-top: 10px;
+}
+
+.student-info {
+    margin: 20px 0;
+    padding: 15px;
+    background: #f9f9f9;
+    border: 1px solid #ddd;
+}
+
+.conduct-section {
+    margin: 20px 0;
+    line-height: 1.8;
+}
+
+.subjects-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0;
+}
+
+.subjects-table th, .subjects-table td {
+    border: 1px solid #000;
+    padding: 8px;
+    text-align: left;
+}
+
+.subjects-table th {
+    background-color: #f5f5f5;
+    font-weight: bold;
+}
+
+.total-row {
+    background-color: #f0f0f0;
+    font-weight: bold;
+}
+
+.signatures {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 50px;
+    padding-top: 20px;
+    border-top: 1px solid #000;
+}
+
+/* Student Report Card */
+.student-report-card {
+    position: relative;
+    background: white;
+    padding: 30px;
+    border: 2px solid #000;
+    font-family: 'Times New Roman', serif;
+    min-height: 800px;
+}
+
+.report-watermark {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(-45deg);
+    opacity: 0.1;
+    z-index: 1;
+    text-align: center;
+}
+
+.watermark-content h1 {
+    font-size: 80px;
+    margin: 0;
+    color: #ccc;
+    white-space: nowrap;
+}
+
+.watermark-content p {
+    font-size: 24px;
+    margin: 10px 0 0 0;
+    color: #ccc;
+}
+
+.student-info-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0;
+    position: relative;
+    z-index: 2;
+}
+
+.student-info-table td {
+    padding: 8px;
+    border: 1px solid #000;
+}
+
+.grading-table, .conduct-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 15px 0;
+    position: relative;
+    z-index: 2;
+}
+
+.grading-table td, .conduct-table td {
+    padding: 8px;
+    border: 1px solid #000;
+}
+
+.remarks-box {
+    background: #f9f9f9;
+    padding: 15px;
+    border: 1px solid #ddd;
+    margin: 10px 0;
+    border-radius: 5px;
+    position: relative;
+    z-index: 2;
+}
+
+.signatures-table {
+    width: 100%;
+    border: none;
+    margin-top: 40px;
+    position: relative;
+    z-index: 2;
+}
+
+.signatures-table td {
+    border: none;
+    width: 50%;
+    text-align: center;
+    padding-top: 50px;
+}
+
+.report-footer {
+    text-align: center;
+    margin-top: 40px;
+    font-size: 12px;
+    color: #666;
+    position: relative;
+    z-index: 2;
+}
+
+/* Performance Chart */
+#performanceChartContainer {
+    height: 300px;
+    margin: 20px 0;
+    position: relative;
+}
+
+/* No Results */
+.no-results {
+    text-align: center;
+    padding: 40px 20px;
+}
+
+.no-results i {
+    font-size: 60px;
+    color: #ccc;
+    margin-bottom: 20px;
+}
+
+.no-results h3 {
+    margin: 0 0 10px 0;
+    color: #666;
+}
+
+.no-results p {
+    color: #888;
+    margin-bottom: 20px;
+}
+
+/* Filter Row */
+.filter-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+    align-items: end;
+}
+
+/* Form Sections */
+.form-section {
+    margin: 25px 0;
+    padding: 20px;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    background: #f9f9f9;
+}
+
+.form-section h4 {
+    margin: 0 0 15px 0;
+    color: #333;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.form-section h4 i {
+    color: #4CAF50;
+}
+
+.full-width {
+    grid-column: 1 / -1;
+}
+
+.readonly-input {
+    background-color: #f5f5f5;
+    cursor: not-allowed;
+}
+
+/* Score Validation Styles */
+input:invalid,
+input.invalid-score {
+    border-color: #f44336 !important;
+    background-color: #fff5f5;
+}
+
+input:invalid:focus,
+input.invalid-score:focus {
+    box-shadow: 0 0 0 2px rgba(244, 67, 54, 0.2);
+}
+
+input:valid:not(:placeholder-shown) {
+    border-color: #4CAF50 !important;
+    background-color: #f8fff8;
+}
+
+.class-score, .exam-score {
+    transition: all 0.3s ease;
+}
+
+.class-score:focus, .exam-score:focus {
+    border-color: #2196F3;
+    box-shadow: 0 0 0 2px rgba(33, 150, 243, 0.2);
+}
+
+.score-error {
+    font-size: 11px;
+    margin-top: 3px;
+    display: none;
+}
+
+.score-error.show {
+    display: block;
+}
+
+.subject-score-col {
+    position: relative;
+}
+
+.total-score {
+    background-color: #f5f5f5;
+    font-weight: bold;
+    text-align: center;
+}
+
+.total-score.high-score {
+    background-color: #e8f5e9;
+    color: #2e7d32;
+}
+
+.total-score.low-score {
+    background-color: #ffebee;
+    color: #c62828;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+    opacity: 1;
+    height: 20px;
+}
+
+.score-range-indicator {
+    font-size: 10px;
+    color: #666;
+    margin-top: 2px;
+    text-align: center;
+}
+
+.validation-summary {
+    background-color: #fff3cd;
+    border: 1px solid #ffecb5;
+    border-radius: 4px;
+    padding: 10px;
+    margin: 15px 0;
+    display: none;
+}
+
+.validation-summary.show {
+    display: block;
+}
+
+.validation-summary h5 {
+    margin: 0 0 5px 0;
+    color: #856404;
+    font-size: 14px;
+}
+
+.validation-summary ul {
+    margin: 0;
+    padding-left: 20px;
+    font-size: 13px;
+    color: #856404;
+}
+
+.required-field::after {
+    content: " *";
+    color: #f44336;
+}
+
+.field-group.invalid {
+    background-color: #ffebee;
+    padding: 10px;
+    border-radius: 4px;
+    border-left: 4px solid #f44336;
+}
+
+.field-group.valid {
+    background-color: #e8f5e9;
+    padding: 10px;
+    border-radius: 4px;
+    border-left: 4px solid #4CAF50;
+}
+
+/* Date picker styling */
+input[type="date"] {
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 14px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+input[type="date"]:focus {
+    border-color: #4CAF50;
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.2);
+}
+
+/* Bills Grid Styles */
+.bills-grid {
+    background-color: #f9f9f9;
+    padding: 20px;
+    border-radius: 8px;
+    border: 1px solid #e0e0e0;
+    margin-top: 15px;
+}
+
+.bills-grid .form-row {
+    margin-bottom: 10px;
+}
+
+.bills-grid input[readonly] {
+    background-color: #f0f8ff;
+    font-weight: bold;
+    color: #0066cc;
+    border-color: #0066cc;
+}
+
+/* Combined Grading & Bills Table */
+.grading-bills-combined-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 15px 0;
+    font-size: 12px;
+    border: 1px solid #000;
+}
+
+.grading-bills-combined-table th {
+    border: 1px solid #000;
+    padding: 8px;
+    text-align: center;
+    background-color: #f5f5f5;
+    font-weight: bold;
+}
+
+.grading-bills-combined-table td {
+    border: 1px solid #000;
+    padding: 6px 8px;
+    vertical-align: top;
+}
+
+.grading-bills-combined-table .grading-cell {
+    width: 60%;
+    background-color: #f8f9fa;
+    padding-right: 15px;
+}
+
+.grading-bills-combined-table .bills-cell {
+    width: 40%;
+    background-color: #fff;
+}
+
+.grading-bills-combined-table .bills-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 0;
+    border-bottom: 1px dashed #eee;
+}
+
+.grading-bills-combined-table .bills-row:last-child {
+    border-bottom: none;
+}
+
+.grading-bills-combined-table .bills-item {
+    flex: 1;
+}
+
+.grading-bills-combined-table .bills-amount {
+    text-align: right;
+    font-family: 'Courier New', monospace;
+    font-weight: bold;
+    min-width: 80px;
+}
+
+.grading-bills-combined-table .total-row {
+    background-color: #e8f5e9;
+    font-weight: bold;
+}
+
+.grading-bills-combined-table .total-row .bills-amount {
+    color: #2e7d32;
+}
+
+/* Vertical grading system */
+.grading-system-vertical {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+}
+
+.grading-item-row {
+    display: flex;
+    padding: 5px 0;
+    border-bottom: 1px dashed #ddd;
+    align-items: center;
+}
+
+.grading-item-row:last-child {
+    border-bottom: none;
+}
+
+.grading-range {
+    font-weight: bold;
+    color: #0066cc;
+    min-width: 100px;
+    font-size: 11px;
+}
+
+.grading-label {
+    color: #333;
+    padding-left: 10px;
+    font-size: 11px;
+}
+
+/* Single table layout for compact design - UPDATED FOR BALANCED LAYOUT */
+.single-combined-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 15px 0;
+    font-size: 10px;
+    border: 1px solid #000;
+    table-layout: fixed; /* Add fixed layout for consistent column widths */
+}
+
+.single-combined-table th {
+    border: 1px solid #000;
+    padding: 6px 4px;
+    background-color: #f5f5f5;
+    font-weight: bold;
+    text-align: center;
+    font-size: 10px;
+    height: 30px; /* Fixed height for header */
+}
+
+.single-combined-table td {
+    border: 1px solid #000;
+    padding: 0; /* Remove padding from td - use inner divs for spacing */
+    vertical-align: top;
+    height: 24px; /* Fixed row height to match subjects table */
+}
+
+.single-combined-table .left-col {
+    width: 55%;
+    background-color: #f8f9fa;
+}
+
+.single-combined-table .right-col {
+    width: 45%;
+    background-color: #fff;
+}
+
+/* Vertical grading system - UPDATED FOR COMPACT LAYOUT */
+.grading-system-vertical {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    height: 100%; /* Fill the entire cell height */
+}
+
+.grading-item-row {
+    display: flex;
+    padding: 3px 4px;
+    border-bottom: 1px solid #ddd;
+    align-items: center;
+    min-height: 24px; /* Match td height */
+    box-sizing: border-box;
+}
+
+.grading-item-row:last-child {
+    border-bottom: none;
+}
+
+.grading-range {
+    font-weight: bold;
+    color: #000000;
+    width: 90px; /* Fixed width */
+    font-size: 9px;
+    white-space: nowrap;
+}
+
+.grading-label {
+    color: #333;
+    padding-left: 5px;
+    font-size: 9px;
+    flex: 1;
+}
+
+/* Bills list - UPDATED FOR COMPACT LAYOUT */
+.bills-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    height: 100%; /* Fill the entire cell height */
+}
+
+.bills-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 3px 4px;
+    border-bottom: 1px solid #ddd;
+    min-height: 24px; /* Match td height */
+    box-sizing: border-box;
+}
+
+.bills-row:last-child {
+    border-bottom: none;
+}
+
+.bills-item {
+    font-size: 9px;
+    color: #333;
+}
+
+.bills-amount {
+    text-align: right;
+    font-family: 'Courier New', monospace;
+    font-weight: bold;
+    font-size: 9px;
+    min-width: 70px;
+    color: #333;
+}
+
+.bills-row.total-row {
+    background-color: #e8f5e9;
+    font-weight: bold;
+}
+
+.bills-row.total-row .bills-amount {
+    color: #000000;
+}
+
+/* For very compact printing - UPDATED */
+.print-compact .single-combined-table {
+    font-size: 9px;
+    margin: 10px 0;
+}
+
+.print-compact .single-combined-table th,
+.print-compact .single-combined-table td {
+    padding: 0;
+    height: 22px; /* Slightly smaller for printing */
+}
+
+.print-compact .grading-range {
+    width: 85px;
+    font-size: 8px;
+}
+
+.print-compact .grading-label {
+    font-size: 8px;
+    padding-left: 3px;
+}
+
+.print-compact .bills-item,
+.print-compact .bills-amount {
+    font-size: 8px;
+}
+
+/* MATCH SUBJECTS TABLE STYLING */
+/* Update subjects table to be even more compact if needed */
+.subjects-table.compact-table {
+    font-size: 10px;
+    margin: 10px 0;
+}
+
+.subjects-table.compact-table th,
+.subjects-table.compact-table td {
+    padding: 4px 3px;
+    font-size: 10px;
+}
+
+.subjects-table.compact-table th {
+    height: 30px;
+    vertical-align: middle;
+}
+
+.subjects-table.compact-table td {
+    height: 24px;
+    vertical-align: middle;
+}
+
+/* Ensure both tables have same row height */
+.single-combined-table .grading-item-row,
+.single-combined-table .bills-row,
+.subjects-table.compact-table tbody tr {
+    min-height: 24px;
+    height: 24px;
+}
+
+/* Print optimizations for the combined table */
+@media print {
+    .single-combined-table {
+        font-size: 9px !important;
+        margin: 8px 0 !important;
+    }
+    
+    .single-combined-table th,
+    .single-combined-table td {
+        padding: 0 !important;
+        height: 20px !important; /* Even more compact for printing */
+    }
+    
+    .grading-range {
+        width: 80px !important;
+        font-size: 8px !important;
+    }
+    
+    .grading-label {
+        font-size: 8px !important;
+        padding-left: 2px !important;
+    }
+    
+    .bills-item,
+    .bills-amount {
+        font-size: 8px !important;
+    }
+    
+    .grading-item-row,
+    .bills-row {
+        min-height: 20px !important;
+        padding: 2px 3px !important;
+    }
+    
+    /* Make sure subjects table matches */
+    .subjects-table.compact-table {
+        font-size: 9px !important;
+    }
+    
+    .subjects-table.compact-table th,
+    .subjects-table.compact-table td {
+        padding: 3px 2px !important;
+        height: 20px !important;
+    }
+}
+/* ===== 26. PRINT OPTIMIZATION STYLES ===== */
+@media print {
+        /* Remove browser print headers and footers */
+    @page {
+        margin: 0.5cm; /* Keep a small margin for the paper edges */
+        size: A4;
+    }
+    
+    /* Hide browser print headers (page title, URL, date) */
+    @page :first {
+        margin-top: 0.5cm;
+    }
+    
+    /* Remove URL, page numbers, date from printed page */
+    @page {
+        margin-top: 0.5cm;
+        margin-bottom: 0.5cm;
+    }
+    
+    /* Specifically target header/footer content */
+    html, body {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+    
+    /* Additional settings to prevent browser headers */
+    .student-report-card {
+        margin: 0;
+        padding: 15px;
+    }
+    /* Hide unnecessary elements */
+    .admin-header,
+    .dashboard-sidebar,
+    .section-actions,
+    .card-actions,
+    .result-footer,
+    .modal-footer,
+    .form-actions,
+    .btn-primary,
+    .btn-outline,
+    .btn-success,
+    .btn-logout,
+    #messages,
+    #loading,
+    #loadingOverlay {
+        display: none !important;
+        
+    }
+    
+    /* Optimize report cards for single page */
+    .student-report-card {
+        border: none !important;
+        padding: 10px !important;
+        margin: 0 !important;
+        min-height: auto !important;
+        page-break-inside: avoid;
+        page-break-after: avoid;
+    }
+    
+    .report-watermark {
+        opacity: 0.05 !important;
+    }
+    
+    .report-header h2 {
+        font-size: 20px !important;
+    }
+    
+    .report-header h3 {
+        font-size: 16px !important;
+        padding-bottom: 5px !important;
+    }
+    
+    /* Optimize tables */
+    table {
+        font-size: 10px !important;
+    }
+    
+    th, td {
+        padding: 4px !important;
+    }
+    
+    .subjects-table th,
+    .subjects-table td {
+        font-size: 9px !important;
+        padding: 3px !important;
+    }
+    
+    /* Reduce spacing */
+    .student-info-table,
+    .grading-table,
+    .conduct-table {
+        margin: 5px 0 !important;
+    }
+    
+    .form-section,
+    .remarks-box {
+        margin: 10px 0 !important;
+        padding: 8px !important;
+    }
+    
+    .signatures-table {
+        margin-top: 20px !important;
+    }
+    
+    .signatures-table td {
+        padding-top: 30px !important;
+    }
+    
+    /* Special handling for Crèche (2 pages allowed) */
+    .creche-report .subjects-table {
+        font-size: 8px !important;
+    }
+    
+    .creche-report .student-report-card {
+        min-height: auto;
+    }
+    
+    /* Ensure proper page breaks */
+    .page-break {
+        page-break-before: always;
+    }
+    
+    /* Optimize fonts */
+    body {
+        font-size: 11px !important;
+        line-height: 1.2 !important;
+    }
+    
+    h4 {
+        font-size: 12px !important;
+        margin: 5px 0 !important;
+    }
+    
+    /* Remove backgrounds and colors for better printing */
+    .performance-excellent,
+    .performance-good,
+    .performance-average,
+    .performance-needs-improvement {
+        color: black !important;
+    }
+    
+    .badge,
+    .stat-card {
+        background: none !important;
+        border: 1px solid #000 !important;
+        color: #000 !important;
+    }
+    
+    /* Show URLs for links */
+    a[href]::after {
+        content: " (" attr(href) ")";
+        font-size: 8px;
+    }
+    
+    /* Print utilities */
+    .no-print { display: none !important; }
+    .print-only { display: block !important; }
+    
+    body {
+        margin: 0;
+        padding: 0;
+        font-size: 12pt;
+    }
+    
+    a { color: black !important; text-decoration: none !important; }
+}
+
+/* Single page optimization classes */
+.single-page-optimized {
+    max-height: 29.7cm; /* A4 height */
+    overflow: hidden;
+}
+
+/* Crèche specific - allow 2 pages */
+.creche-report {
+    max-height: 59.4cm; /* 2 x A4 height */
+}
+
+/* Force single page for non-crèche reports */
+.primary-report,
+.preschool-report,
+.jhs-report {
+    page-break-inside: avoid;
+    page-break-after: avoid;
+}
+
+/* Table optimization for printing */
+@media print {
+    .subjects-table {
+        border-collapse: collapse;
+        width: 100%;
+    }
+    
+    .subjects-table th,
+    .subjects-table td {
+        border: 1px solid #000;
+        word-break: break-word;
+    }
+    
+    /* Make long subject names fit */
+    .subjects-table td:first-child {
+        max-width: 120px;
+        min-width: 100px;
+    }
+}

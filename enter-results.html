@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YAW ACADEMY | Enter Results</title>
+            <!-- Add "css/" before each filename -->
+    <link rel="stylesheet" href="css/layout-components.css">
+    <link rel="stylesheet" href="css/pages-content.css">
+    <link rel="stylesheet" href="css/login-dashboard.css">
+    <link rel="stylesheet" href="css/results-reportcards.css">
+    <link rel="stylesheet" href="css/announcements.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
+</head>
+<body>
+    <!-- TEACHER HEADER -->
+    <header class="admin-header">
+        <div class="container header-container">
+            <div class="logo-area">
+                <img src="images/logo.png" alt="YAW ACADEMY Logo" class="logo">
+                <div class="logo-text">
+                    <h1>YAW ACADEMY</h1>
+                    <p class="motto">Enter Student Results</p>
+                </div>
+            </div>
+            
+            <div class="admin-user-info">
+                <div class="user-profile">
+                    <div class="user-avatar">
+                        <i class="fas fa-chalkboard-teacher"></i>
+                    </div>
+                    <div class="user-details">
+                        <span id="teacherName">Loading...</span>
+                        <small id="teacherClass">Class: Loading...</small>
+                    </div>
+                </div>
+                <button onclick="goToTeacherDashboard()" class="btn-outline">
+                    <i class="fas fa-arrow-left"></i> Back to Dashboard
+                </button>
+                <button onclick="logoutUser()" class="btn-logout">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="dashboard-main" style="margin-left: 0;">
+        <!-- Messages Container -->
+        <div id="messages"></div>
+        
+        <!-- Loading Indicator -->
+        <div id="loading" class="loading-indicator">
+            <i class="fas fa-spinner fa-spin"></i> Loading Results Portal...
+        </div>
+
+        <div class="section-header">
+            <h1><i class="fas fa-chart-bar"></i> Enter Student Results</h1>
+            <p>Enter academic results for your assigned class</p>
+        </div>
+
+        <!-- SELECTION SECTION -->
+        <div class="dashboard-card">
+            <div class="card-header">
+                <h3><i class="fas fa-cog"></i> Select Parameters</h3>
+            </div>
+            <div class="card-body">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label><i class="fas fa-calendar"></i> Academic Year *</label>
+                        <select id="academicYear" required>
+                            <option value="">Select Academic Year</option>
+                            <!-- Years will be populated by JavaScript -->
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label><i class="fas fa-book"></i> Term *</label>
+                        <select id="term" required>
+                            <option value="">Select Term</option>
+                            <option value="Term 1">Term 1</option>
+                            <option value="Term 2">Term 2</option>
+                            <option value="Term 3">Term 3</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label><i class="fas fa-users"></i> Class *</label>
+                        <select id="selectedClass" required>
+                            <option value="">Select Class</option>
+                            <!-- Assigned classes will be populated by JavaScript -->
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label><i class="fas fa-user-graduate"></i> Student *</label>
+                        <select id="selectedStudent" required>
+                            <option value="">Select Student</option>
+                            <!-- Students will be populated after class selection -->
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label><i class="fas fa-chalkboard"></i> Class Level</label>
+                        <input type="text" id="classLevelDisplay" readonly class="readonly-input">
+                    </div>
+                </div>
+                
+                <div class="form-note">
+                    <i class="fas fa-info-circle"></i>
+                    <p>Select academic year, term, class, and student to enter results. The system will show the appropriate subjects based on class level.</p>
+                </div>
+                
+                <div class="form-actions">
+                    <button class="btn-primary" onclick="loadStudentForResults()">
+                        <i class="fas fa-search"></i> Load Student
+                    </button>
+                    <button class="btn-outline" onclick="clearSelections()">
+                        <i class="fas fa-eraser"></i> Clear
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- RESULTS ENTRY FORM (Hidden by default) -->
+        <div id="resultsEntrySection" class="dashboard-card" style="display: none;">
+            <div class="card-header">
+                <h3><i class="fas fa-edit"></i> Enter Results for: <span id="currentStudentName">-</span></h3>
+                <p>Class: <strong id="currentStudentClass">-</strong> | Academic Year: <strong id="currentAcademicYear">-</strong> | Term: <strong id="currentTerm">-</strong></p>
+            </div>
+            
+            <div class="card-body">
+                <!-- ACADEMIC RESULTS -->
+                <div class="form-section">
+                    <h4><i class="fas fa-graduation-cap"></i> Academic Results</h4>
+                    <div id="subjectsContainer">
+                        <!-- Subjects will be dynamically generated here based on class level -->
+                        <div class="text-center">
+                            <p>Select a student first to load subjects</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- ATTENDANCE -->
+                <div class="form-section">
+                    <h4><i class="fas fa-calendar-check"></i> Attendance</h4>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Days Present</label>
+                            <input type="number" id="attendanceDays" min="0" max="365" placeholder="Days present">
+                        </div>
+                        <div class="form-group">
+                            <label>Total Days</label>
+                            <input type="number" id="totalDays" min="1" max="365" placeholder="Total school days">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- CONDUCT & BEHAVIOR -->
+                <div class="form-section">
+                    <h4><i class="fas fa-user-check"></i> Conduct & Behavior</h4>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Conduct</label>
+                            <input type="text" id="conduct" placeholder="Student conduct">
+                        </div>
+                        <div class="form-group">
+                            <label>Attitude</label>
+                            <input type="text" id="attitude" placeholder="Student attitude">
+                        </div>
+                        <div class="form-group">
+                            <label>Interest</label>
+                            <input type="text" id="interest" placeholder="Student interest">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- REMARKS -->
+                <div class="form-section">
+                    <h4><i class="fas fa-comment"></i> Remarks</h4>
+                    <div class="form-row">
+                        <div class="form-group full-width">
+                            <label>Class Teacher's Remarks</label>
+                            <textarea id="teacherRemarks" rows="3" placeholder="Enter teacher remarks..."></textarea>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group full-width">
+                            <label>Head Teacher's Remarks</label>
+                            <textarea id="headTeacherRemarks" rows="3" placeholder="Enter head teacher remarks..."></textarea>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- PROMOTION SECTION -->
+                <div class="form-section">
+                    <h4><i class="fas fa-arrow-up"></i> Promotion & Next Term</h4>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Promoted to (Next Class) *</label>
+                            <select id="promotedTo" required onchange="validatePromotionSelection()">
+                                <option value="">Same Class (Repeat)</option>
+                                <option value="creche">Crèche</option>
+                                <option value="nursery1">Nursery 1</option>
+                                <option value="nursery2">Nursery 2</option>
+                                <option value="kg1">Kindergarten 1</option>
+                                <option value="kg2">Kindergarten 2</option>
+                                <option value="basic1">Basic 1</option>
+                                <option value="basic2">Basic 2</option>
+                                <option value="basic3">Basic 3</option>
+                                <option value="basic4">Basic 4</option>
+                                <option value="basic5">Basic 5</option>
+                                <option value="basic6">Basic 6</option>
+                                <option value="jhs1">JHS 1</option>
+                                <option value="jhs2">JHS 2</option>
+                                <option value="jhs3">JHS 3</option>
+                                <option value="graduated">Graduated</option>
+                            </select>
+                            <small class="form-note-text" id="promotionHelp" style="color: #666; font-style: italic;">
+                                Select the appropriate next class based on promotion rules
+                            </small>
+                            <div id="promotionWarning" class="warning-message" style="display: none; color: #d32f2f; margin-top: 5px; font-size: 0.9rem;">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <span id="promotionWarningText"></span>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Next Term Begins *</label>
+                            <input type="date" id="nextTermBegins" required>
+                            <small class="form-note-text">Select the start date for next term</small>
+                        </div>
+                    </div>
+                    
+                    <!-- Promotion Rules Info -->
+                    <div class="form-note info">
+                        <i class="fas fa-info-circle"></i>
+                        <p><strong>Promotion Rules:</strong> 
+                            Crèche → Nursery 1 → Nursery 2 → Kindergarten 1 → Kindergarten 2 → 
+                            Basic 1 → Basic 2 → Basic 3 → Basic 4 → Basic 5 → Basic 6 → 
+                            JHS 1 → JHS 2 → JHS 3 → Graduated
+                        </p>
+                    </div>
+                </div>
+
+                <!-- BILLS & FEES SECTION -->
+                <div class="form-section">
+                    <h4><i class="fas fa-money-bill-wave"></i> Bills & Fees for Next Term</h4>
+                    <div class="form-note">
+                        <i class="fas fa-info-circle"></i>
+                        <p>Enter the bills for the next term. These amounts will appear on the student's report card.</p>
+                    </div>
+                    
+                    <div class="bills-grid">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>School Fees (GH¢)</label>
+                                <input type="number" id="schoolFees" min="0" step="0.01" placeholder="0.00" oninput="calculateBillsTotal()">
+                            </div>
+                            <div class="form-group">
+                                <label>Arrears (GH¢)</label>
+                                <input type="number" id="arrears" min="0" step="0.01" placeholder="0.00" oninput="calculateBillsTotal()">
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Motivational Fees (GH¢)</label>
+                                <input type="number" id="motivationalFees" min="0" step="0.01" placeholder="0.00" oninput="calculateBillsTotal()">
+                            </div>
+                            <div class="form-group">
+                                <label>Maintenance Fees (GH¢)</label>
+                                <input type="number" id="maintenanceFees" min="0" step="0.01" placeholder="0.00" oninput="calculateBillsTotal()">
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>First Aid (GH¢)</label>
+                                <input type="number" id="firstAid" min="0" step="0.01" placeholder="0.00" oninput="calculateBillsTotal()">
+                            </div>
+                            <div class="form-group">
+                                <label>TOTAL (GH¢)</label>
+                                <input type="number" id="billsTotal" readonly class="readonly-input" value="0.00" style="font-weight: bold; background-color: #f0f8ff;">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- VALIDATION SUMMARY -->
+                <div id="validationSummary" class="validation-summary" style="display: none;">
+                    <h5><i class="fas fa-exclamation-triangle"></i> Validation Errors</h5>
+                    <ul id="validationErrors">
+                        <!-- Errors will be listed here -->
+                    </ul>
+                </div>
+                
+                <!-- SAVE ACTIONS -->
+                <div class="form-actions">
+                    <div class="validation-status" id="validationStatus">
+                        <i class="fas fa-check-circle" style="color: #4CAF50;"></i>
+                        <span>All scores are valid</span>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button class="btn-outline" onclick="clearResultsForm()">
+                            <i class="fas fa-eraser"></i> Clear Form
+                        </button>
+                        <button class="btn-primary" onclick="validateAndSave()">
+                            <i class="fas fa-save"></i> Save Results
+                        </button>
+                        <button class="btn-success" onclick="saveAndPrint()">
+                            <i class="fas fa-print"></i> Save & Print
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PREVIEW SECTION -->
+        <div id="previewSection" class="dashboard-card" style="display: none;">
+            <div class="card-header">
+                <h3><i class="fas fa-eye"></i> Preview Results</h3>
+            </div>
+            <div class="card-body">
+                <div id="resultsPreview">
+                    <!-- Preview will be generated here -->
+                </div>
+                <div class="form-actions">
+                    <button class="btn-outline" onclick="goBackToEdit()">
+                        <i class="fas fa-edit"></i> Edit Results
+                    </button>
+                    <button class="btn-primary" onclick="confirmSaveResults()">
+                        <i class="fas fa-check-circle"></i> Confirm & Save
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- RECENTLY ENTERED RESULTS -->
+        <div class="dashboard-card">
+            <div class="card-header">
+                <h3><i class="fas fa-history"></i> Recently Entered Results</h3>
+                <button class="btn-outline btn-sm" onclick="loadRecentResults()">
+                    <i class="fas fa-sync-alt"></i> Refresh
+                </button>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Student</th>
+                                <th>Class</th>
+                                <th>Term</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentResultsTable">
+                            <tr>
+                                <td colspan="6" class="text-center">
+                                    <i class="fas fa-spinner fa-spin"></i> Loading recent results...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- CONFIRM SAVE MODAL -->
+    <div id="confirmSaveModal" class="modal">
+        <div class="modal-content" style="max-width: 500px;">
+            <div class="modal-header">
+                <h2><i class="fas fa-check-circle"></i> Confirm Save</h2>
+                <button class="modal-close" onclick="closeModal('confirmSaveModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to save these results?</p>
+                <div class="confirmation-details">
+                    <p><strong>Student:</strong> <span id="confirmStudentName">-</span></p>
+                    <p><strong>Class:</strong> <span id="confirmStudentClass">-</span></p>
+                    <p><strong>Academic Year:</strong> <span id="confirmAcademicYear">-</span></p>
+                    <p><strong>Term:</strong> <span id="confirmTerm">-</span></p>
+                    <p><strong>Promoted to:</strong> <span id="confirmPromotedTo">Same Class</span></p>
+                </div>
+                <div class="form-note warning">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <p>Once saved, results cannot be edited unless you have admin permission.</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-outline" onclick="closeModal('confirmSaveModal')">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+                <button class="btn-primary" onclick="finalSaveResults()">
+                    <i class="fas fa-save"></i> Yes, Save Results
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-content">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Processing...</p>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="js/auth.js"></script>
+    <script src="js/teacher.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/teacher-results.js"></script>
+    
+    <script>
+        // Navigation function
+        function goToTeacherDashboard() {
+            window.location.href = 'teacher-dashboard.html';
+        }
+        
+        // Calculate bills total
+        function calculateBillsTotal() {
+            const schoolFees = parseFloat(document.getElementById('schoolFees').value) || 0;
+            const arrears = parseFloat(document.getElementById('arrears').value) || 0;
+            const motivationalFees = parseFloat(document.getElementById('motivationalFees').value) || 0;
+            const maintenanceFees = parseFloat(document.getElementById('maintenanceFees').value) || 0;
+            const firstAid = parseFloat(document.getElementById('firstAid').value) || 0;
+            
+            const total = schoolFees + arrears + motivationalFees + maintenanceFees + firstAid;
+            document.getElementById('billsTotal').value = total.toFixed(2);
+        }
+        
+        // NEW: Promotion validation function
+        function validatePromotionSelection() {
+            const currentStudentClass = document.getElementById('currentStudentClass').textContent;
+            const promotedToSelect = document.getElementById('promotedTo');
+            const selectedValue = promotedToSelect.value;
+            const promotionWarning = document.getElementById('promotionWarning');
+            const promotionWarningText = document.getElementById('promotionWarningText');
+            const promotionHelp = document.getElementById('promotionHelp');
+            
+            // Hide warning by default
+            promotionWarning.style.display = 'none';
+            
+            if (!selectedValue) {
+                // Same class (repeat) is always valid
+                promotionHelp.textContent = "Student will remain in the same class next term.";
+                return true;
+            }
+            
+            // Map current class text to value (e.g., "NURSERY 1" -> "nursery1")
+            const currentClassLower = currentStudentClass.toLowerCase().trim();
+            let currentClassValue = '';
+            
+            // Convert display class to value
+            if (currentClassLower.includes('crèche') || currentClassLower.includes('creche')) {
+                currentClassValue = 'creche';
+            } else if (currentClassLower.includes('nursery 1')) {
+                currentClassValue = 'nursery1';
+            } else if (currentClassLower.includes('nursery 2')) {
+                currentClassValue = 'nursery2';
+            } else if (currentClassLower.includes('kindergarten 1') || currentClassLower.includes('kg1')) {
+                currentClassValue = 'kg1';
+            } else if (currentClassLower.includes('kindergarten 2') || currentClassLower.includes('kg2')) {
+                currentClassValue = 'kg2';
+            } else if (currentClassLower.includes('basic 1')) {
+                currentClassValue = 'basic1';
+            } else if (currentClassLower.includes('basic 2')) {
+                currentClassValue = 'basic2';
+            } else if (currentClassLower.includes('basic 3')) {
+                currentClassValue = 'basic3';
+            } else if (currentClassLower.includes('basic 4')) {
+                currentClassValue = 'basic4';
+            } else if (currentClassLower.includes('basic 5')) {
+                currentClassValue = 'basic5';
+            } else if (currentClassLower.includes('basic 6')) {
+                currentClassValue = 'basic6';
+            } else if (currentClassLower.includes('jhs 1')) {
+                currentClassValue = 'jhs1';
+            } else if (currentClassLower.includes('jhs 2')) {
+                currentClassValue = 'jhs2';
+            } else if (currentClassLower.includes('jhs 3')) {
+                currentClassValue = 'jhs3';
+            }
+            
+            // Define promotion flow
+            const promotionFlow = {
+                'creche': 'nursery1',
+                'nursery1': 'nursery2',
+                'nursery2': 'kg1',
+                'kg1': 'kg2',
+                'kg2': 'basic1',
+                'basic1': 'basic2',
+                'basic2': 'basic3',
+                'basic3': 'basic4',
+                'basic4': 'basic5',
+                'basic5': 'basic6',
+                'basic6': 'jhs1',
+                'jhs1': 'jhs2',
+                'jhs2': 'jhs3',
+                'jhs3': 'graduated'
+            };
+            
+            // Get the correct next class
+            const correctNextClass = promotionFlow[currentClassValue];
+            
+            if (currentClassValue && selectedValue !== correctNextClass && selectedValue !== 'graduated') {
+                // Show warning
+                let correctClassLabel = '';
+                switch(correctNextClass) {
+                    case 'nursery1': correctClassLabel = 'Nursery 1'; break;
+                    case 'nursery2': correctClassLabel = 'Nursery 2'; break;
+                    case 'kg1': correctClassLabel = 'Kindergarten 1'; break;
+                    case 'kg2': correctClassLabel = 'Kindergarten 2'; break;
+                    case 'basic1': correctClassLabel = 'Basic 1'; break;
+                    case 'basic2': correctClassLabel = 'Basic 2'; break;
+                    case 'basic3': correctClassLabel = 'Basic 3'; break;
+                    case 'basic4': correctClassLabel = 'Basic 4'; break;
+                    case 'basic5': correctClassLabel = 'Basic 5'; break;
+                    case 'basic6': correctClassLabel = 'Basic 6'; break;
+                    case 'jhs1': correctClassLabel = 'JHS 1'; break;
+                    case 'jhs2': correctClassLabel = 'JHS 2'; break;
+                    case 'jhs3': correctClassLabel = 'JHS 3'; break;
+                    case 'graduated': correctClassLabel = 'Graduated'; break;
+                    default: correctClassLabel = correctNextClass;
+                }
+                
+                if (correctNextClass) {
+                    promotionWarningText.textContent = `Warning: According to promotion rules, this student should be promoted to ${correctClassLabel}. Please review your selection.`;
+                } else {
+                    promotionWarningText.textContent = `Warning: Invalid promotion selection for current class.`;
+                }
+                promotionWarning.style.display = 'flex';
+                return false;
+            }
+            
+            // Valid promotion
+            promotionHelp.textContent = `Valid promotion: ${currentStudentClass} → ${selectedValue === 'graduated' ? 'Graduated' : selectedValue.toUpperCase()}`;
+            return true;
+        }
+        
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Enter Results page loaded');
+            
+            // Check authentication and initialize
+            const unsubscribe = auth.onAuthStateChanged(async (user) => {
+                unsubscribe();
+                
+                if (user) {
+                    try {
+                        // Check if user is teacher
+                        const userDoc = await db.collection('users').doc(user.uid).get();
+                        if (!userDoc.exists || userDoc.data().role !== 'teacher') {
+                            window.location.href = 'login.html';
+                            return;
+                        }
+                        
+                        // Set teacher name
+                        const teacherDoc = await db.collection('teachers').doc(user.uid).get();
+                        if (teacherDoc.exists) {
+                            const teacherData = teacherDoc.data();
+                            document.getElementById('teacherName').textContent = teacherData.fullName || teacherData.name || 'Teacher';
+                            
+                            // Display assigned class
+                            if (teacherData.assignedClasses && teacherData.assignedClasses.length > 0) {
+                                const assignedClass = teacherData.assignedClasses[0];
+                                let displayClass = '';
+                                switch(assignedClass) {
+                                    case 'creche': displayClass = 'Crèche'; break;
+                                    case 'nursery1': displayClass = 'Nursery 1'; break;
+                                    case 'nursery2': displayClass = 'Nursery 2'; break;
+                                    case 'kg1': displayClass = 'Kindergarten 1'; break;
+                                    case 'kg2': displayClass = 'Kindergarten 2'; break;
+                                    case 'basic1': displayClass = 'Basic 1'; break;
+                                    case 'basic2': displayClass = 'Basic 2'; break;
+                                    case 'basic3': displayClass = 'Basic 3'; break;
+                                    case 'basic4': displayClass = 'Basic 4'; break;
+                                    case 'basic5': displayClass = 'Basic 5'; break;
+                                    case 'basic6': displayClass = 'Basic 6'; break;
+                                    case 'jhs1': displayClass = 'JHS 1'; break;
+                                    case 'jhs2': displayClass = 'JHS 2'; break;
+                                    case 'jhs3': displayClass = 'JHS 3'; break;
+                                    default: displayClass = assignedClass.toUpperCase();
+                                }
+                                document.getElementById('teacherClass').textContent = `Class: ${displayClass}`;
+                            }
+                        }
+                        
+                        // Initialize results page
+                        setTimeout(() => {
+                            initializeEnterResultsPage();
+                        }, 100);
+                        
+                    } catch (error) {
+                        console.error('Error checking teacher role:', error);
+                        window.location.href = 'login.html';
+                    }
+                } else {
+                    window.location.href = 'login.html';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

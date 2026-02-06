@@ -1,0 +1,250 @@
+/* ============================================
+   ANNOUNCEMENTS STYLES
+   ============================================ */
+
+/* Announcements Section */
+.announcements-section {
+    background: #f8f9fa;
+    border-radius: 10px;
+    padding: 25px;
+    margin: 30px 0;
+    border: 1px solid #e9ecef;
+}
+
+.announcements-section .section-header {
+    margin-bottom: 25px;
+    border-bottom: 2px solid #4CAF50;
+    padding-bottom: 15px;
+}
+
+.announcements-section .section-header h2 {
+    color: #2c3e50;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.announcements-section .section-header p {
+    color: #6c757d;
+    margin: 5px 0 0 0;
+}
+
+/* Announcements Container */
+.announcements-container {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    min-height: 100px;
+}
+
+/* Announcement Card */
+.announcement-card {
+    background: white;
+    border-radius: 8px;
+    padding: 20px;
+    border-left: 4px solid #4CAF50;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.announcement-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+.announcement-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 10px;
+}
+
+.announcement-header h4 {
+    margin: 0;
+    color: #2c3e50;
+    font-size: 1.1rem;
+    flex: 1;
+}
+
+.announcement-category {
+    background: #e3f2fd;
+    color: #1976d2;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-left: 10px;
+}
+
+.announcement-category.urgent {
+    background: #ffebee;
+    color: #d32f2f;
+}
+
+.announcement-category.event {
+    background: #f3e5f5;
+    color: #7b1fa2;
+}
+
+.announcement-category.holiday {
+    background: #e8f5e9;
+    color: #388e3c;
+}
+
+.announcement-body {
+    margin: 10px 0;
+    color: #495057;
+    line-height: 1.6;
+}
+
+.announcement-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 15px;
+    padding-top: 10px;
+    border-top: 1px solid #eee;
+    font-size: 0.9rem;
+    color: #6c757d;
+}
+
+.announcement-footer span {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+/* Badges for audience */
+.student-badge {
+    background: #2196F3;
+    color: white;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    margin-left: 8px;
+}
+
+.teacher-badge {
+    background: #FF9800;
+    color: white;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    margin-left: 8px;
+}
+
+/* Loading and Empty States */
+.loading-announcements {
+    text-align: center;
+    padding: 40px;
+    color: #6c757d;
+}
+
+.loading-announcements i {
+    font-size: 2rem;
+    margin-bottom: 10px;
+    color: #4CAF50;
+}
+
+.no-announcements {
+    text-align: center;
+    padding: 40px;
+    color: #6c757d;
+}
+
+.no-announcements i {
+    font-size: 3rem;
+    margin-bottom: 15px;
+    color: #adb5bd;
+}
+
+.announcement-error {
+    text-align: center;
+    padding: 40px;
+    color: #dc3545;
+}
+
+.announcement-error i {
+    font-size: 3rem;
+    margin-bottom: 15px;
+}
+
+/* Announcements Note */
+.announcements-note {
+    margin-top: 20px;
+    padding: 15px;
+    background: #e8f5e9;
+    border-radius: 6px;
+    color: #2e7d32;
+    font-size: 0.9rem;
+}
+
+.announcements-note i {
+    margin-right: 8px;
+}
+
+/* Dashboard-specific styles */
+#announcementsList tr td {
+    vertical-align: middle;
+}
+
+#announcementsList .badge {
+    font-size: 0.75rem;
+    padding: 4px 8px;
+}
+
+/* For dashboard announcement sections */
+.dashboard-card .announcements-container {
+    max-height: 500px;
+    overflow-y: auto;
+    padding-right: 10px;
+}
+
+/* Custom scrollbar */
+.dashboard-card .announcements-container::-webkit-scrollbar {
+    width: 6px;
+}
+
+.dashboard-card .announcements-container::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+}
+
+.dashboard-card .announcements-container::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 10px;
+}
+
+.dashboard-card .announcements-container::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .announcements-section {
+        padding: 15px;
+        margin: 20px 0;
+    }
+    
+    .announcement-header {
+        flex-direction: column;
+        gap: 10px;
+    }
+    
+    .announcement-header h4 {
+        font-size: 1rem;
+    }
+    
+    .announcement-category {
+        align-self: flex-start;
+    }
+    
+    .announcement-footer {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+}

@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YAW ACADEMY | School History</title>
+        <!-- Add "css/" before each filename -->
+    <link rel="stylesheet" href="css/layout-components.css">
+    <link rel="stylesheet" href="css/pages-content.css">
+    <link rel="stylesheet" href="css/login-dashboard.css">
+    <link rel="stylesheet" href="css/results-reportcards.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
+</head>
+<body>
+    <!-- HEADER & NAVIGATION -->
+    <header class="main-header">
+        <div class="container header-container">
+            <!-- Logo Area -->
+            <div class="logo-area">
+                <img src="images/logo.png" alt="YAW ACADEMY Logo" class="logo">
+                <div class="logo-text">
+                    <h1>YAW ACADEMY</h1>
+                    <p class="motto">Knowledge, Excellence, Integrity</p>
+                </div>
+            </div>
+
+            <!-- Navigation Menu (Only Login & Apply Now visible) -->
+            <nav class="main-nav" id="mainNav">
+                <ul>
+                    <!-- These will be hidden and moved to hamburger menu -->
+                    <li><a href="index.html"><i class="fas fa-home"></i> Home</a></li>
+                    <li><a href="about.html"><i class="fas fa-info-circle"></i> About Us</a></li>
+                    <li><a href="levels.html"><i class="fas fa-graduation-cap"></i> School Levels</a></li>
+                    <li><a href="history.html" class="active"><i class="fas fa-history"></i> History</a></li>
+                    <li><a href="ethics.html"><i class="fas fa-scale-balanced"></i> Code of Ethics</a></li>
+                    <li><a href="careers.html"><i class="fas fa-briefcase"></i> Careers</a></li>
+                    <li><a href="contact.html"><i class="fas fa-address-book"></i> Contact</a></li>
+                    <li><a href="gallery.html"><i class="fas fa-images"></i> Gallery</a></li>
+                    
+                    <!-- These remain visible -->
+                    <li><a href="login.html" class="btn-login"><i class="fas fa-sign-in-alt"></i> Login</a></li>
+                    <li><a href="contact.html" class="btn-apply"><i class="fas fa-edit"></i> Apply Now</a></li>
+                </ul>
+            </nav>
+            
+            <!-- Hamburger Menu Button -->
+            <button class="menu-toggle" id="menuToggle">
+                <i class="fas fa-bars" id="menuIcon"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Sidebar Menu Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Sidebar Menu -->
+    <div class="sidebar-menu" id="sidebarMenu">
+        <div class="sidebar-header">
+            <h3>YAW ACADEMY Menu</h3>
+            <button class="sidebar-close" id="sidebarClose">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <ul>
+                <li><a href="index.html"><i class="fas fa-home"></i> Home</a></li>
+                <li><a href="about.html"><i class="fas fa-info-circle"></i> About Us</a></li>
+                <li><a href="levels.html"><i class="fas fa-graduation-cap"></i> School Levels</a></li>
+                <li><a href="history.html"><i class="fas fa-history"></i> School History</a></li>
+                <li><a href="ethics.html"><i class="fas fa-scale-balanced"></i> Code of Ethics</a></li>
+                <li><a href="careers.html"><i class="fas fa-briefcase"></i> Careers</a></li>
+                <li><a href="contact.html"><i class="fas fa-address-book"></i> Contact</a></li>
+                <li><a href="gallery.html"><i class="fas fa-images"></i> Gallery</a></li>
+                <li><a href="login.html"><i class="fas fa-sign-in-alt"></i> Portal Login</a></li>
+                <li><a href="contact.html"><i class="fas fa-edit"></i> Apply Now</a></li>
+            </ul>
+        </nav>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <main class="container">
+        <!-- PAGE TITLE -->
+        <section class="page-title">
+            <h1>Our School History</h1>
+            <p>Journey through the milestones that shaped YAW ACADEMY into the institution it is today</p>
+        </section>
+
+        <!-- Introduction GIF -->
+        <!-- <div class="hero-gif" style="margin: 30px 0;">
+            <img src="images/school_history_timeline.gif" alt="School History Timeline" class="animated-gif">
+            <p class="gif-caption">Celebrating Years of Educational Excellence</p>
+        </div>  -->
+
+        <!-- Historical Timeline -->
+        <section class="about-section">
+            <h2><i class="fas fa-timeline"></i> Historical Timeline</h2>
+            <p>Our journey from humble beginnings to becoming a respected educational institution has been marked by continuous growth, innovation, and commitment to quality education.</p>
+            
+            <div class="timeline">
+                <!-- 2014 - Founding -->
+                <div class="timeline-item">
+                    <div class="timeline-year">2014</div>
+                    <div class="timeline-content">
+                        <h3>The Founding Year</h3>
+                        <p>YAW ACADEMY was established with a vision to provide accessible, quality education. Starting with just 45 students and 5 teachers, we opened our doors in a modest facility with classrooms for Preschool and Lower Primary.</p>
+                        <div class="historical-image">
+                            <img src="images/original_school_building_2014.jpg" alt="Original Building" style="width:100%; border-radius:8px; margin-top:15px;">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 2016 - Expansion -->
+                <div class="timeline-item">
+                    <div class="timeline-year">2016</div>
+                    <div class="timeline-content">
+                        <h3>First Major Expansion</h3>
+                        <p>Due to growing demand, we expanded to include Upper Primary classes. The student population grew to 120, and we added a science laboratory and computer room to enhance practical learning.</p>
+                        <ul>
+                            <li>Added Upper Primary section (Classes 4-6)</li>
+                            <li>Constructed first science laboratory</li>
+                            <li>Introduced computer literacy program</li>
+                            <li>Student population reached 120</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- 2018 - Accreditation -->
+                <div class="timeline-item">
+                    <div class="timeline-year">2018</div>
+                    <div class="timeline-content">
+                        <h3>Full Accreditation Achieved</h3>
+                        <p>After rigorous assessment, YAW ACADEMY received full accreditation from the Ghana Education Service. This milestone validated our commitment to educational standards and quality.</p>
+                        <div class="historical-image">
+                            <img src="images/accreditation_ceremony_2018.jpg" alt="Accreditation Ceremony" style="width:100%; border-radius:8px; margin-top:15px;">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 2020 - JHS Addition -->
+                <div class="timeline-item">
+                    <div class="timeline-year">2020</div>
+                    <div class="timeline-content">
+                        <h3>Introduction of JHS Program</h3>
+                        <p>We expanded our educational offering to include Junior High School (JHS), completing our Pre-School to JHS continuum. New facilities included a library, art studio, and sports field.</p>
+                        <ul>
+                            <li>Launched JHS 1-3 programs</li>
+                            <li>Opened school library with 2,000+ books</li>
+                            <li>Established arts and music department</li>
+                            <li>Student population grew to 280</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- 2022 - Technology Upgrade -->
+                <div class="timeline-item">
+                    <div class="timeline-year">2022</div>
+                    <div class="timeline-content">
+                        <h3>Digital Transformation</h3>
+                        <p>Implemented comprehensive technology upgrades including smart classrooms, high-speed internet, and the YAW ACADEMY Portal for parents, students, and teachers.</p>
+                        <div class="historical-image">
+                            <img src="images/smart_classroom_technology_2022.jpg" alt="Smart Classroom" style="width:100%; border-radius:8px; margin-top:15px;">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 2024 - Present -->
+                <div class="timeline-item">
+                    <div class="timeline-year">2024</div>
+                    <div class="timeline-content">
+                        <h3>Present Day Excellence</h3>
+                        <p>Today, YAW ACADEMY stands as a premier educational institution with over 350 students, 35 dedicated staff members, and a reputation for academic excellence and character development.</p>
+                        <ul>
+                            <li>Current student population: 350+</li>
+                            <li>Teaching staff: 35 qualified educators</li>
+                            <li>Modern facilities across 2-acre campus</li>
+                            <li>Consistent top performance in BECE</li>
+                            <li>Active alumni network of 500+ graduates</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Founders Section -->
+        <section class="about-section">
+            <h2><i class="fas fa-users"></i> Our Founders & Visionaries</h2>
+            <div class="staff-overview">
+                <div class="staff-card">
+                    <div class="staff-photo"><img src="images/founder_yaw_addo.jpg" alt="Founder" class="staff-img"></div>
+                    <h3>Mr. Yaw Addo</h3>
+                    <p><strong>Founder & Visionary</strong></p>
+                    <p>M.Ed in Educational Leadership, 25+ years experience</p>
+                    <p>"Education is the foundation upon which we build our future."</p>
+                </div>
+                
+                <div class="staff-card">
+                    <div class="staff-photo"><img src="images/cofounder_akua_mensah.jpg" alt="Co-Founder" class="staff-img"></div>
+                    <h3>Mrs. Akua Mensah</h3>
+                    <p><strong>Co-Founder & Academic Director</strong></p>
+                    <p>Ph.D in Curriculum Development, 20+ years experience</p>
+                    <p>"Every child deserves quality education tailored to their needs."</p>
+                </div>
+                
+                <div class="staff-card">
+                    <div class="staff-photo"><img src="images/founding_board_directors.jpg" alt="Board" class="staff-img"></div>
+                    <h3>The Founding Board</h3>
+                    <p><strong>2014 Leadership Team</strong></p>
+                    <p>A diverse group of educators, parents, and community leaders who shared the vision of accessible quality education.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Milestones & Achievements -->
+        <section class="about-section">
+            <h2><i class="fas fa-trophy"></i> Key Milestones & Achievements</h2>
+            <div class="values-grid">
+                <div class="value-card">
+                    <i class="fas fa-award"></i>
+                    <h3>Academic Excellence</h3>
+                    <ul>
+                        <li>Consistent 95%+ pass rate in BECE since 2021</li>
+                        <li>10 students awarded national scholarships</li>
+                        <li>Top 10% performance in national assessments</li>
+                        <li>STEM program recognition by GES (2023)</li>
+                    </ul>
+                </div>
+                
+                <div class="value-card">
+                    <i class="fas fa-heart"></i>
+                    <h3>Community Impact</h3>
+                    <ul>
+                        <li>500+ alumni contributing to society</li>
+                        <li>Annual community outreach programs</li>
+                        <li>Partnerships with 5 local organizations</li>
+                        <li>Free Saturday classes for underprivileged children</li>
+                    </ul>
+                </div>
+                
+                <div class="value-card">
+                    <i class="fas fa-building"></i>
+                    <h3>Infrastructure Growth</h3>
+                    <ul>
+                        <li>From 5 to 25 classrooms</li>
+                        <li>Expanded from 1 to 2-acre campus</li>
+                        <li>State-of-the-art science and computer labs</li>
+                        <li>Modern library with digital resources</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Historical Gallery -->
+        <section class="about-section">
+            <h2><i class="fas fa-images"></i> Historical Gallery</h2>
+            <p>A visual journey through our school's history. These images capture important moments in our development.</p>
+            
+            <div class="levels-grid" style="margin-top: 30px;">
+                <div class="level-card">
+                    <div class="level-image">
+                        <img src="images/groundbreaking_ceremony_2014.jpg" alt="Groundbreaking">
+                    </div>
+                    <div class="level-content">
+                        <h3>Groundbreaking (2014)</h3>
+                        <p>The ceremony that marked the beginning of YAW ACADEMY.</p>
+                    </div>
+                </div>
+                
+                <div class="level-card">
+                    <div class="level-image">
+                        <img src="images/first_graduation_class_2017.jpg" alt="First Graduation">
+                    </div>
+                    <div class="level-content">
+                        <h3>First Graduation (2017)</h3>
+                        <p>Our pioneer class of 28 students completing primary education.</p>
+                    </div>
+                </div>
+                
+                <div class="level-card">
+                    <div class="level-image">
+                        <img src="images/new_building_inauguration_2020.jpg" alt="New Building">
+                    </div>
+                    <div class="level-content">
+                        <h3>New Building (2020)</h3>
+                        <p>Inauguration of our modern JHS block and facilities.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="text-align: center; margin-top: 30px;">
+                <a href="gallery.html" class="btn-primary">View Full Historical Gallery</a>
+            </div>
+        </section>
+
+        <!-- Future Vision -->
+        <section class="ethics-section" style="background-color: var(--light-blue); border-left: 5px solid var(--bright-blue); margin-top: 40px;">
+            <h2><i class="fas fa-eye"></i> Our Future Vision</h2>
+            <p>As we look to the future, YAW ACADEMY remains committed to innovation and excellence in education. Our strategic plan includes:</p>
+            
+            <ul>
+                <li><strong>2025:</strong> Introduction of Senior High School (SHS) program</li>
+                <li><strong>2026:</strong> Construction of multipurpose sports complex</li>
+                <li><strong>2027:</strong> Establishment of innovation and robotics center</li>
+                <li><strong>2028:</strong> International student exchange programs</li>
+                <li><strong>2030:</strong> Goal of 1000+ students with world-class facilities</li>
+            </ul>
+            
+            <p style="margin-top: 20px;">We continue to build on our rich history while embracing the future of education.</p>
+            
+            <div style="text-align: center; margin-top: 30px;">
+                <a href="about.html" class="btn-outline">Learn About Our Present</a>
+                <a href="contact.html" class="btn-primary">Join Our Journey</a>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <div id="footer"></div>
+
+    <!-- JavaScript -->
+    <script src="js/auth.js"></script>
+    
+    <!-- Main JavaScript -->
+    <script>
+        // Load footer
+        fetch("footer.html")
+            .then(response => response.text())
+            .then(data => {
+                document.getElementById("footer").innerHTML = data;
+                // Initialize footer modals AFTER footer loads
+                initFooterModals();
+            });
+
+        // Function to set current year in footer
+        function setCurrentYear() {
+            const yearSpan = document.getElementById('currentYear');
+            if (yearSpan) {
+                yearSpan.textContent = new Date().getFullYear();
+            }
+        }
+
+        // Function to initialize modal functionality
+        function initFooterModals() {
+            const privacyLink = document.getElementById('privacyPolicyLink');
+            const termsLink = document.getElementById('termsOfUseLink');
+            
+            // Set current year
+            setCurrentYear();
+            
+            // Open Privacy Policy modal
+            if (privacyLink) {
+                privacyLink.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const modal = document.getElementById('privacyPolicyModal');
+                    if (modal) modal.style.display = 'flex';
+                });
+            }
+            
+            // Open Terms of Use modal
+            if (termsLink) {
+                termsLink.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const modal = document.getElementById('termsOfUseModal');
+                    if (modal) modal.style.display = 'flex';
+                });
+            }
+            
+            // Close modal functionality
+            document.querySelectorAll('.close-modal, .btn-accept').forEach(button => {
+                button.addEventListener('click', function() {
+                    const modalId = this.getAttribute('data-modal');
+                    const modal = document.getElementById(modalId);
+                    if (modal) modal.style.display = 'none';
+                });
+            });
+            
+            // Close modal when clicking outside
+            document.querySelectorAll('.modal').forEach(modal => {
+                modal.addEventListener('click', function(e) {
+                    if (e.target === this) {
+                        this.style.display = 'none';
+                    }
+                });
+            });
+            
+            // Close modal with Escape key
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    document.querySelectorAll('.modal').forEach(modal => {
+                        modal.style.display = 'none';
+                    });
+                }
+            });
+            
+            console.log('Footer modals initialized - ONCE');
+        }
+    </script>
+
+    <!-- Hamburger Menu JavaScript -->
+    <script>
+        // Hamburger menu functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const menuToggle = document.getElementById('menuToggle');
+            const menuIcon = document.getElementById('menuIcon');
+            const sidebarMenu = document.getElementById('sidebarMenu');
+            const sidebarOverlay = document.getElementById('sidebarOverlay');
+            const sidebarClose = document.getElementById('sidebarClose');
+            
+            // Open sidebar menu
+            menuToggle.addEventListener('click', function() {
+                sidebarMenu.classList.add('open');
+                sidebarOverlay.style.display = 'block';
+                menuIcon.classList.remove('fa-bars');
+                menuIcon.classList.add('fa-times');
+                document.body.style.overflow = 'hidden'; // Prevent scrolling
+            });
+            
+            // Close sidebar menu with X button
+            sidebarClose.addEventListener('click', function() {
+                closeSidebar();
+            });
+            
+            // Close sidebar menu with overlay click
+            sidebarOverlay.addEventListener('click', function() {
+                closeSidebar();
+            });
+            
+            // Close sidebar with Escape key
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    closeSidebar();
+                }
+            });
+            
+            // Close sidebar function
+            function closeSidebar() {
+                sidebarMenu.classList.remove('open');
+                sidebarOverlay.style.display = 'none';
+                menuIcon.classList.remove('fa-times');
+                menuIcon.classList.add('fa-bars');
+                document.body.style.overflow = ''; // Restore scrolling
+            }
+            
+            // Set active link in sidebar based on current page
+            const currentPage = window.location.pathname.split('/').pop();
+            const sidebarLinks = document.querySelectorAll('.sidebar-nav a');
+            
+            sidebarLinks.forEach(link => {
+                const linkPage = link.getAttribute('href');
+                if (linkPage === currentPage || 
+                    (currentPage === '' && linkPage === 'index.html') ||
+                    (currentPage === 'index.html' && linkPage === 'index.html')) {
+                    link.classList.add('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

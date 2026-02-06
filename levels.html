@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YAW ACADEMY | School Levels</title>
+            <!-- Add "css/" before each filename -->
+    <link rel="stylesheet" href="css/layout-components.css">
+    <link rel="stylesheet" href="css/pages-content.css">
+    <link rel="stylesheet" href="css/login-dashboard.css">
+    <link rel="stylesheet" href="css/results-reportcards.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
+</head>
+<body>
+    <!-- HEADER & NAVIGATION -->
+    <header class="main-header">
+        <div class="container header-container">
+            <!-- Logo Area -->
+            <div class="logo-area">
+                <img src="images/logo.png" alt="YAW ACADEMY Logo" class="logo">
+                <div class="logo-text">
+                    <h1>YAW ACADEMY</h1>
+                    <p class="motto">Knowledge, Excellence, Integrity</p>
+                </div>
+            </div>
+
+            <!-- Navigation Menu (Only Login & Apply Now visible) -->
+            <nav class="main-nav" id="mainNav">
+                <ul>
+                    <!-- These will be hidden and moved to hamburger menu -->
+                    <li><a href="index.html"><i class="fas fa-home"></i> Home</a></li>
+                    <li><a href="about.html"><i class="fas fa-info-circle"></i> About Us</a></li>
+                    <li><a href="levels.html" class="active"><i class="fas fa-graduation-cap"></i> School Levels</a></li>
+                    <li><a href="history.html"><i class="fas fa-history"></i> History</a></li>
+                    <li><a href="ethics.html"><i class="fas fa-scale-balanced"></i> Code of Ethics</a></li>
+                    <li><a href="careers.html"><i class="fas fa-briefcase"></i> Careers</a></li>
+                    <li><a href="contact.html"><i class="fas fa-address-book"></i> Contact</a></li>
+                    <li><a href="gallery.html"><i class="fas fa-images"></i> Gallery</a></li>
+                    
+                    <!-- These remain visible -->
+                    <li><a href="login.html" class="btn-login"><i class="fas fa-sign-in-alt"></i> Login</a></li>
+                    <li><a href="contact.html" class="btn-apply"><i class="fas fa-edit"></i> Apply Now</a></li>
+                </ul>
+            </nav>
+            
+            <!-- Hamburger Menu Button -->
+            <button class="menu-toggle" id="menuToggle">
+                <i class="fas fa-bars" id="menuIcon"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Sidebar Menu Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Sidebar Menu -->
+    <div class="sidebar-menu" id="sidebarMenu">
+        <div class="sidebar-header">
+            <h3>YAW ACADEMY Menu</h3>
+            <button class="sidebar-close" id="sidebarClose">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <ul>
+                <li><a href="index.html"><i class="fas fa-home"></i> Home</a></li>
+                <li><a href="about.html"><i class="fas fa-info-circle"></i> About Us</a></li>
+                <li><a href="levels.html"><i class="fas fa-graduation-cap"></i> School Levels</a></li>
+                <li><a href="history.html"><i class="fas fa-history"></i> School History</a></li>
+                <li><a href="ethics.html"><i class="fas fa-scale-balanced"></i> Code of Ethics</a></li>
+                <li><a href="careers.html"><i class="fas fa-briefcase"></i> Careers</a></li>
+                <li><a href="contact.html"><i class="fas fa-address-book"></i> Contact</a></li>
+                <li><a href="gallery.html"><i class="fas fa-images"></i> Gallery</a></li>
+                <li><a href="login.html"><i class="fas fa-sign-in-alt"></i> Portal Login</a></li>
+                <li><a href="contact.html"><i class="fas fa-edit"></i> Apply Now</a></li>
+            </ul>
+        </nav>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <main class="container">
+        <!-- PAGE TITLE -->
+        <section class="page-title">
+            <h1>Our School Levels</h1>
+            <p>Comprehensive education from Early Years to Junior High School, tailored to each developmental stage</p>
+        </section>
+
+        <!-- Introduction GIF -->
+    <!--   <div class="hero-gif" style="margin: 30px 0;">
+            <img src="images/school_levels_progression.gif" alt="Learning Journey" class="animated-gif">
+            <p class="gif-caption">Nurturing Growth at Every Stage of Education</p>
+        </div>   -->
+
+        <!-- Educational Pathway Overview -->
+        <section class="about-section">
+            <h2><i class="fas fa-road"></i> Educational Pathway</h2>
+            <p>At YAW ACADEMY, we offer a seamless educational journey from early childhood through to junior high. Each level builds upon the previous, ensuring continuous growth and development.</p>
+            
+            <div style="text-align: center; margin: 40px 0; padding: 20px; background: linear-gradient(135deg, var(--light-blue), var(--white)); border-radius: 15px;">
+                <h3 style="color: var(--bright-blue); margin-bottom: 20px;">Our Educational Continuum</h3>
+                <div style="display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 20px;">
+                    <span style="background: var(--bright-blue); color: white; padding: 8px 16px; border-radius: 20px; font-size: 0.9rem;">Crèche (Age 2-3)</span>
+                    <span style="background: var(--sky-blue); color: white; padding: 8px 16px; border-radius: 20px; font-size: 0.9rem;">Nursery 1 (Age 3-4)</span>
+                    <span style="background: var(--bright-blue); color: white; padding: 8px 16px; border-radius: 20px; font-size: 0.9rem;">Nursery 2 (Age 4-5)</span>
+                    <span style="background: var(--sky-blue); color: white; padding: 8px 16px; border-radius: 20px; font-size: 0.9rem;">Kindergarten 1 (Age 5-6)</span>
+                    <span style="background: var(--bright-blue); color: white; padding: 8px 16px; border-radius: 20px; font-size: 0.9rem;">Kindergarten 2 (Age 6-7)</span>
+                    <span style="background: var(--sky-blue); color: white; padding: 8px 16px; border-radius: 20px; font-size: 0.9rem;">Basic 1 (Age 7-8)</span>
+                    <span style="background: var(--bright-blue); color: white; padding: 8px 16px; border-radius: 20px; font-size: 0.9rem;">Basic 2 (Age 8-9)</span>
+                    <span style="background: var(--sky-blue); color: white; padding: 8px 16px; border-radius: 20px; font-size: 0.9rem;">Basic 3 (Age 9-10)</span>
+                    <span style="background: var(--bright-blue); color: white; padding: 8px 16px; border-radius: 20px; font-size: 0.9rem;">Basic 4 (Age 10-11)</span>
+                    <span style="background: var(--sky-blue); color: white; padding: 8px 16px; border-radius: 20px; font-size: 0.9rem;">Basic 5 (Age 11-12)</span>
+                    <span style="background: var(--bright-blue); color: white; padding: 8px 16px; border-radius: 20px; font-size: 0.9rem;">Basic 6 (Age 12-13)</span>
+                    <span style="background: var(--sky-blue); color: white; padding: 8px 16px; border-radius: 20px; font-size: 0.9rem;">JHS 1 (Age 13-14)</span>
+                    <span style="background: var(--bright-blue); color: white; padding: 8px 16px; border-radius: 20px; font-size: 0.9rem;">JHS 2 (Age 14-15)</span>
+                    <span style="background: var(--sky-blue); color: white; padding: 8px 16px; border-radius: 20px; font-size: 0.9rem;">JHS 3 (Age 15-16)</span>
+                </div>
+                <p style="margin-top: 20px; font-style: italic; color: #666;">Promotion follows this exact sequence from Crèche through to JHS 3</p>
+            </div>
+        </section>
+
+        <!-- Early Years Section (Updated with Nursery 1/2 and KG 1/2) -->
+        <section class="about-section">
+            <h2><i class="fas fa-child"></i> Early Years Education</h2>
+            <p><strong>Ages 2-7 | Foundation Building Years</strong></p>
+            
+            <div class="levels-grid">
+                <!-- Crèche -->
+                <div class="level-card">
+                    <div class="level-image">
+                        <img src="images/creche_play_area.jpg" alt="Crèche Play Area">
+                    </div>
+                    <div class="level-content">
+                        <h3><i class="fas fa-baby"></i> Crèche (Age 2-3)</h3>
+                        <p>Our Crèche program focuses on early childhood development through sensory play, basic socialization, and foundational skills.</p>
+                        
+                        <h4>Key Focus Areas:</h4>
+                        <ul class="level-features">
+                            <li>Social and emotional development</li>
+                            <li>Basic communication skills</li>
+                            <li>Sensory and motor skill development</li>
+                            <li>Routine and structure introduction</li>
+                            <li>Creative exploration</li>
+                        </ul>
+                        
+                        <h4>Daily Activities:</h4>
+                        <ul class="level-features">
+                            <li>Structured play and sensory activities</li>
+                            <li>Story time and singing</li>
+                            <li>Basic art and craft</li>
+                            <li>Outdoor play and physical activities</li>
+                            <li>Nap and rest periods</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- Nursery 1 & 2 -->
+                <div class="level-card">
+                    <div class="level-image">
+                        <img src="images/nursery_classroom.jpg" alt="Nursery Classroom">
+                    </div>
+                    <div class="level-content">
+                        <h3><i class="fas fa-school"></i> Nursery 1 & 2 (Ages 3-5)</h3>
+                        <p>Two-year nursery program building on foundational skills with more structured learning.</p>
+                        
+                        <h4>Nursery 1 (Age 3-4):</h4>
+                        <ul class="level-features">
+                            <li>Phonics and pre-reading skills</li>
+                            <li>Basic counting and shapes</li>
+                            <li>Enhanced communication</li>
+                            <li>Social skills development</li>
+                            <li>Fine motor skill refinement</li>
+                        </ul>
+                        
+                        <h4>Nursery 2 (Age 4-5):</h4>
+                        <ul class="level-features">
+                            <li>Advanced phonics and word recognition</li>
+                            <li>Basic addition and subtraction</li>
+                            <li>Writing name and simple words</li>
+                            <li>Problem-solving skills</li>
+                            <li>Preparation for Kindergarten</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- Kindergarten 1 & 2 -->
+                <div class="level-card">
+                    <div class="level-image">
+                        <img src="images/kindergarten_activities.jpg" alt="Kindergarten Activities">
+                    </div>
+                    <div class="level-content">
+                        <h3><i class="fas fa-graduation-cap"></i> Kindergarten 1 & 2 (Ages 5-7)</h3>
+                        <p>Two-year kindergarten program preparing children for primary school with formal learning foundations.</p>
+                        
+                        <h4>Kindergarten 1 (Age 5-6):</h4>
+                        <ul class="level-features">
+                            <li>Reading simple sentences</li>
+                            <li>Basic mathematics operations</li>
+                            <li>Introduction to science concepts</li>
+                            <li>Creative writing beginnings</li>
+                            <li>Social studies basics</li>
+                        </ul>
+                        
+                        <h4>Kindergarten 2 (Age 6-7):</h4>
+                        <ul class="level-features">
+                            <li>Fluency in reading</li>
+                            <li>Advanced mathematics skills</li>
+                            <li>Science exploration</li>
+                            <li>Creative expression</li>
+                            <li>Preparation for Basic 1</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- Early Years Facilities -->
+                <div class="level-card">
+                    <div class="level-image">
+                        <img src="images/early_years_playground.jpg" alt="Early Years Playground">
+                    </div>
+                    <div class="level-content">
+                        <h3><i class="fas fa-building"></i> Early Years Facilities</h3>
+                        <p>Our facilities are designed to be safe, stimulating, and nurturing for young learners.</p>
+                        
+                        <h4>Facilities:</h4>
+                        <ul class="level-features">
+                            <li>Age-specific classrooms</li>
+                            <li>Indoor play areas with educational toys</li>
+                            <li>Outdoor playground with safety surfaces</li>
+                            <li>Nap rooms with individual cots</li>
+                            <li>Child-sized toilets and washing facilities</li>
+                        </ul>
+                        
+                        <h4>Teacher-Student Ratios:</h4>
+                        <ul class="level-features">
+                            <li>Crèche: 1:6</li>
+                            <li>Nursery: 1:10</li>
+                            <li>Kindergarten: 1:12</li>
+                        </ul>
+                        
+                        <h4>Health & Safety:</h4>
+                        <ul class="level-features">
+                            <li>Regular health checks</li>
+                            <li>Nutritious meals and snacks</li>
+                            <li>Secure premises with CCTV</li>
+                            <li>Trained first-aid staff</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Primary School Section -->
+        <section class="about-section">
+            <h2><i class="fas fa-pencil-alt"></i> Primary School (Basic 1 - Basic 6)</h2>
+            <p><strong>Ages 7-13 | Building Academic Excellence</strong></p>
+            
+            <div class="levels-grid">
+                <div class="level-card">
+                    <div class="level-image">
+                        <img src="images/primary_school_classroom.jpg" alt="Primary School Classroom">
+                    </div>
+                    <div class="level-content">
+                        <h3><i class="fas fa-book-open"></i> Primary School Curriculum</h3>
+                        <p>Comprehensive education building strong foundations in core subjects while developing critical thinking skills.</p>
+                        
+                        <h4>Lower Primary (Basic 1-3):</h4>
+                        <ul class="level-features">
+                            <li>English Language & Literacy mastery</li>
+                            <li>Mathematics foundations</li>
+                            <li>Integrated Science introduction</li>
+                            <li>Social Studies basics</li>
+                            <li>Ghanaian Language (Twi)</li>
+                            <li>Creative Arts</li>
+                            <li>Physical Education</li>
+                            <li>Religious & Moral Education</li>
+                        </ul>
+                        
+                        <h4>Upper Primary (Basic 4-6):</h4>
+                        <ul class="level-features">
+                            <li>Advanced English & Composition</li>
+                            <li>Mathematics & Problem Solving</li>
+                            <li>General Science with practicals</li>
+                            <li>History & Geography</li>
+                            <li>Information Communication Technology</li>
+                            <li>French Language</li>
+                            <li>Business Studies Basics</li>
+                            <li>Agricultural Science</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="level-card">
+                    <div class="level-image">
+                        <img src="images/primary_school_activities.jpg" alt="Primary School Activities">
+                    </div>
+                    <div class="level-content">
+                        <h3><i class="fas fa-users"></i> Holistic Development</h3>
+                        <p>Beyond academics, we focus on character development and life skills.</p>
+                        
+                        <h4>Co-curricular Activities:</h4>
+                        <ul class="level-features">
+                            <li>Reading Club & Debate Society</li>
+                            <li>Art and Craft Club</li>
+                            <li>Music and Dance Ensemble</li>
+                            <li>Sports (Football, Athletics, etc.)</li>
+                            <li>Environmental Club</li>
+                            <li>Science Club</li>
+                        </ul>
+                        
+                        <h4>Special Programs:</h4>
+                        <ul class="level-features">
+                            <li>Science Fair participation</li>
+                            <li>Mathematics Olympiad training</li>
+                            <li>Creative Writing Workshops</li>
+                            <li>Research Projects</li>
+                            <li>Technology Integration</li>
+                        </ul>
+                        
+                        <h4>Character Building:</h4>
+                        <ul class="level-features">
+                            <li>Weekly values education</li>
+                            <li>Leadership opportunities</li>
+                            <li>Community service projects</li>
+                            <li>Peer mentoring program</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Junior High School Level -->
+        <section class="about-section">
+            <h2><i class="fas fa-university"></i> Junior High School (JHS 1-3)</h2>
+            <p><strong>Ages 13-16 | Academic Excellence & Career Preparation</strong></p>
+            
+            <div class="levels-grid">
+                <div class="level-card">
+                    <div class="level-image">
+                        <img src="images/jhs_science_laboratory.jpg" alt="JHS Science Laboratory">
+                    </div>
+                    <div class="level-content">
+                        <h3><i class="fas fa-atom"></i> BECE Curriculum</h3>
+                        <p>Comprehensive preparation for the Basic Education Certificate Examination (BECE).</p>
+                        
+                        <h4>Core BECE Subjects:</h4>
+                        <ul class="level-features">
+                            <li>English Language</li>
+                            <li>Mathematics</li>
+                            <li>Integrated Science</li>
+                            <li>Social Studies</li>
+                            <li>Information Communication Technology</li>
+                            <li>Ghanaian Language (Twi)</li>
+                            <li>French</li>
+                            <li>Religious & Moral Education</li>
+                            <li>Basic Design & Technology</li>
+                        </ul>
+                        
+                        <h4>Elective Options:</h4>
+                        <ul class="level-features">
+                            <li>Agricultural Science</li>
+                            <li>Home Economics</li>
+                            <li>Visual Arts</li>
+                            <li>Music</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="level-card">
+                    <div class="level-image">
+                        <img src="images/jhs_career_guidance.jpg" alt="JHS Career Guidance">
+                    </div>
+                    <div class="level-content">
+                        <h3><i class="fas fa-briefcase"></i> Career Preparation</h3>
+                        <p>Guidance and preparation for secondary education and future careers.</p>
+                        
+                        <h4>BECE Preparation:</h4>
+                        <ul class="level-features">
+                            <li>Mock examinations</li>
+                            <li>Revision classes and tutorials</li>
+                            <li>Past question practice sessions</li>
+                            <li>Examination techniques training</li>
+                            <li>Stress management workshops</li>
+                        </ul>
+                        
+                        <h4>Career Guidance:</h4>
+                        <ul class="level-features">
+                            <li>Career assessment tests</li>
+                            <li>Secondary school selection guidance</li>
+                            <li>University and college information</li>
+                            <li>Industry visits and guest speakers</li>
+                            <li>Entrepreneurship training</li>
+                        </ul>
+                        
+                        <h4>Leadership Development:</h4>
+                        <ul class="level-features">
+                            <li>Student Council participation</li>
+                            <li>Prefect and leadership roles</li>
+                            <li>Community service projects</li>
+                            <li>Mentoring younger students</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Facilities Overview -->
+        <section class="about-section">
+            <h2><i class="fas fa-building"></i> Level-Specific Facilities</h2>
+            <div class="values-grid">
+                <div class="value-card">
+                    <i class="fas fa-child"></i>
+                    <h3>Early Years Facilities</h3>
+                    <ul>
+                        <li>Crèche: Age-appropriate classrooms</li>
+                        <li>Nursery: Interactive learning spaces</li>
+                        <li>Kindergarten: Pre-primary classrooms</li>
+                        <li>Indoor & outdoor play areas</li>
+                        <li>Nap rooms and dining areas</li>
+                    </ul>
+                </div>
+                
+                <div class="value-card">
+                    <i class="fas fa-book"></i>
+                    <h3>Primary Facilities</h3>
+                    <ul>
+                        <li>Subject-specific classrooms</li>
+                        <li>Reading corner in each class</li>
+                        <li>Computer lab access</li>
+                        <li>Art and craft room</li>
+                        <li>Library with children's section</li>
+                        <li>Science corner</li>
+                    </ul>
+                </div>
+                
+                <div class="value-card">
+                    <i class="fas fa-flask"></i>
+                    <h3>JHS Facilities</h3>
+                    <ul>
+                        <li>Science laboratories</li>
+                        <li>Advanced computer lab</li>
+                        <li>Career guidance office</li>
+                        <li>Study and research area</li>
+                        <li>BECE preparation center</li>
+                        <li>Multi-purpose hall</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Admission Information -->
+        <section class="ethics-section" style="background-color: var(--light-blue); border-left: 5px solid var(--bright-blue); margin-top: 40px;">
+            <h2><i class="fas fa-door-open"></i> Admission Information</h2>
+            
+            <h3>Admission Requirements by Level:</h3>
+            <div style="overflow-x: auto; margin: 20px 0;">
+                <table style="width: 100%; border-collapse: collapse; background: white; border-radius: 10px; overflow: hidden;">
+                    <thead style="background-color: var(--bright-blue); color: white;">
+                        <tr>
+                            <th style="padding: 15px; text-align: left;">Level</th>
+                            <th style="padding: 15px; text-align: left;">Age Requirement</th>
+                            <th style="padding: 15px; text-align: left;">Documents Required</th>
+                            <th style="padding: 15px; text-align: left;">Assessment</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr style="border-bottom: 1px solid var(--light-gray);">
+                            <td style="padding: 15px;">Crèche</td>
+                            <td style="padding: 15px;">2-3 years</td>
+                            <td style="padding: 15px;">Birth certificate, Immunization records</td>
+                            <td style="padding: 15px;">Developmental assessment</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid var(--light-gray);">
+                            <td style="padding: 15px;">Nursery 1</td>
+                            <td style="padding: 15px;">3-4 years</td>
+                            <td style="padding: 15px;">Birth certificate</td>
+                            <td style="padding: 15px;">Basic readiness assessment</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid var(--light-gray);">
+                            <td style="padding: 15px;">Nursery 2</td>
+                            <td style="padding: 15px;">4-5 years</td>
+                            <td style="padding: 15px;">Birth certificate, Nursery 1 report</td>
+                            <td style="padding: 15px;">Basic literacy/numeracy</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid var(--light-gray);">
+                            <td style="padding: 15px;">Kindergarten 1</td>
+                            <td style="padding: 15px;">5-6 years</td>
+                            <td style="padding: 15px;">Birth certificate, Nursery 2 report</td>
+                            <td style="padding: 15px;">Entry assessment</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid var(--light-gray);">
+                            <td style="padding: 15px;">Kindergarten 2</td>
+                            <td style="padding: 15px;">6-7 years</td>
+                            <td style="padding: 15px;">Birth certificate, KG 1 report</td>
+                            <td style="padding: 15px;">Comprehensive assessment</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid var(--light-gray);">
+                            <td style="padding: 15px;">Basic 1-3</td>
+                            <td style="padding: 15px;">7-10 years</td>
+                            <td style="padding: 15px;">Birth certificate, Previous school reports</td>
+                            <td style="padding: 15px;">Basic literacy and numeracy test</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid var(--light-gray);">
+                            <td style="padding: 15px;">Basic 4-6</td>
+                            <td style="padding: 15px;">10-13 years</td>
+                            <td style="padding: 15px;">Birth certificate, Basic 3 report card</td>
+                            <td style="padding: 15px;">Entrance examination in core subjects</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 15px;">Junior High</td>
+                            <td style="padding: 15px;">13-16 years</td>
+                            <td style="padding: 15px;">Birth certificate, BECE results (for transfers)</td>
+                            <td style="padding: 15px;">Comprehensive entrance examination</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <p><strong>Note:</strong> Admissions are open throughout the year based on availability. Early application is recommended.</p>
+            <p><strong>Promotion Policy:</strong> Students progress through levels in sequence: Crèche → Nursery 1 → Nursery 2 → Kindergarten 1 → Kindergarten 2 → Basic 1 → Basic 2 → Basic 3 → Basic 4 → Basic 5 → Basic 6 → JHS 1 → JHS 2 → JHS 3</p>
+            
+            <div style="text-align: center; margin-top: 30px;">
+                <a href="apply.html" class="btn-primary">Apply Now</a>
+                <a href="contact.html" class="btn-outline">Schedule a Campus Tour</a>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <div id="footer"></div>
+
+    <!-- JavaScript -->
+    <script src="js/auth.js"></script>
+    
+    <!-- Main JavaScript -->
+    <script>
+        // Load footer
+        fetch("footer.html")
+            .then(response => response.text())
+            .then(data => {
+                document.getElementById("footer").innerHTML = data;
+                // Initialize footer modals AFTER footer loads
+                initFooterModals();
+            });
+
+        // Function to set current year in footer
+        function setCurrentYear() {
+            const yearSpan = document.getElementById('currentYear');
+            if (yearSpan) {
+                yearSpan.textContent = new Date().getFullYear();
+            }
+        }
+
+        // Function to initialize modal functionality
+        function initFooterModals() {
+            const privacyLink = document.getElementById('privacyPolicyLink');
+            const termsLink = document.getElementById('termsOfUseLink');
+            
+            // Set current year
+            setCurrentYear();
+            
+            // Open Privacy Policy modal
+            if (privacyLink) {
+                privacyLink.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const modal = document.getElementById('privacyPolicyModal');
+                    if (modal) modal.style.display = 'flex';
+                });
+            }
+            
+            // Open Terms of Use modal
+            if (termsLink) {
+                termsLink.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const modal = document.getElementById('termsOfUseModal');
+                    if (modal) modal.style.display = 'flex';
+                });
+            }
+            
+            // Close modal functionality
+            document.querySelectorAll('.close-modal, .btn-accept').forEach(button => {
+                button.addEventListener('click', function() {
+                    const modalId = this.getAttribute('data-modal');
+                    const modal = document.getElementById(modalId);
+                    if (modal) modal.style.display = 'none';
+                });
+            });
+            
+            // Close modal when clicking outside
+            document.querySelectorAll('.modal').forEach(modal => {
+                modal.addEventListener('click', function(e) {
+                    if (e.target === this) {
+                        this.style.display = 'none';
+                    }
+                });
+            });
+            
+            // Close modal with Escape key
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    document.querySelectorAll('.modal').forEach(modal => {
+                        modal.style.display = 'none';
+                    });
+                }
+            });
+            
+            console.log('Footer modals initialized - ONCE');
+        }
+    </script>
+
+    <!-- Hamburger Menu JavaScript -->
+    <script>
+        // Hamburger menu functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const menuToggle = document.getElementById('menuToggle');
+            const menuIcon = document.getElementById('menuIcon');
+            const sidebarMenu = document.getElementById('sidebarMenu');
+            const sidebarOverlay = document.getElementById('sidebarOverlay');
+            const sidebarClose = document.getElementById('sidebarClose');
+            
+            // Open sidebar menu
+            menuToggle.addEventListener('click', function() {
+                sidebarMenu.classList.add('open');
+                sidebarOverlay.style.display = 'block';
+                menuIcon.classList.remove('fa-bars');
+                menuIcon.classList.add('fa-times');
+                document.body.style.overflow = 'hidden'; // Prevent scrolling
+            });
+            
+            // Close sidebar menu with X button
+            sidebarClose.addEventListener('click', function() {
+                closeSidebar();
+            });
+            
+            // Close sidebar menu with overlay click
+            sidebarOverlay.addEventListener('click', function() {
+                closeSidebar();
+            });
+            
+            // Close sidebar with Escape key
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    closeSidebar();
+                }
+            });
+            
+            // Close sidebar function
+            function closeSidebar() {
+                sidebarMenu.classList.remove('open');
+                sidebarOverlay.style.display = 'none';
+                menuIcon.classList.remove('fa-times');
+                menuIcon.classList.add('fa-bars');
+                document.body.style.overflow = ''; // Restore scrolling
+            }
+            
+            // Set active link in sidebar based on current page
+            const currentPage = window.location.pathname.split('/').pop();
+            const sidebarLinks = document.querySelectorAll('.sidebar-nav a');
+            
+            sidebarLinks.forEach(link => {
+                const linkPage = link.getAttribute('href');
+                if (linkPage === currentPage || 
+                    (currentPage === '' && linkPage === 'index.html') ||
+                    (currentPage === 'index.html' && linkPage === 'index.html')) {
+                    link.classList.add('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

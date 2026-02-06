@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YAW ACADEMY | About Us</title>
+        <!-- Add "css/" before each filename -->
+        <link rel="stylesheet" href="css/layout-components.css">
+        <link rel="stylesheet" href="css/pages-content.css">
+        <link rel="stylesheet" href="css/login-dashboard.css">
+        <link rel="stylesheet" href="css/results-reportcards.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
+</head>
+<body>
+    <!-- HEADER & NAVIGATION -->
+    <header class="main-header">
+        <div class="container header-container">
+            <!-- Logo Area -->
+            <div class="logo-area">
+                <img src="images/logo.png" alt="YAW ACADEMY Logo" class="logo">
+                <div class="logo-text">
+                    <h1>YAW ACADEMY</h1>
+                    <p class="motto">Knowledge, Excellence, Integrity</p>
+                </div>
+            </div>
+
+            <!-- Navigation Menu (Only Login & Apply Now visible) -->
+            <nav class="main-nav" id="mainNav">
+                <ul>
+                    <!-- These will be hidden and moved to hamburger menu -->
+                    <li><a href="index.html"><i class="fas fa-home"></i> Home</a></li>
+                    <li><a href="about.html" class="active"><i class="fas fa-info-circle"></i> About Us</a></li>
+                    <li><a href="levels.html"><i class="fas fa-graduation-cap"></i> School Levels</a></li>
+                    <li><a href="history.html"><i class="fas fa-history"></i> History</a></li>
+                    <li><a href="ethics.html"><i class="fas fa-scale-balanced"></i> Code of Ethics</a></li>
+                    <li><a href="careers.html"><i class="fas fa-briefcase"></i> Careers</a></li>
+                    <li><a href="contact.html"><i class="fas fa-address-book"></i> Contact</a></li>
+                    <li><a href="gallery.html"><i class="fas fa-images"></i> Gallery</a></li>
+                    
+                    <!-- These remain visible -->
+                    <li><a href="login.html" class="btn-login"><i class="fas fa-sign-in-alt"></i> Login</a></li>
+                    <li><a href="contact.html" class="btn-apply"><i class="fas fa-edit"></i> Apply Now</a></li>
+                </ul>
+            </nav>
+            
+            <!-- Hamburger Menu Button -->
+            <button class="menu-toggle" id="menuToggle">
+                <i class="fas fa-bars" id="menuIcon"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Sidebar Menu Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Sidebar Menu -->
+    <div class="sidebar-menu" id="sidebarMenu">
+        <div class="sidebar-header">
+            <h3>YAW ACADEMY Menu</h3>
+            <button class="sidebar-close" id="sidebarClose">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <ul>
+                <li><a href="index.html"><i class="fas fa-home"></i> Home</a></li>
+                <li><a href="about.html"><i class="fas fa-info-circle"></i> About Us</a></li>
+                <li><a href="levels.html"><i class="fas fa-graduation-cap"></i> School Levels</a></li>
+                <li><a href="history.html"><i class="fas fa-history"></i> School History</a></li>
+                <li><a href="ethics.html"><i class="fas fa-scale-balanced"></i> Code of Ethics</a></li>
+                <li><a href="careers.html"><i class="fas fa-briefcase"></i> Careers</a></li>
+                <li><a href="contact.html"><i class="fas fa-address-book"></i> Contact</a></li>
+                <li><a href="gallery.html"><i class="fas fa-images"></i> Gallery</a></li>
+                <li><a href="login.html"><i class="fas fa-sign-in-alt"></i> Portal Login</a></li>
+                <li><a href="contact.html"><i class="fas fa-edit"></i> Apply Now</a></li>
+            </ul>
+        </nav>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <main class="container">
+        <!-- PAGE TITLE -->
+        <section class="page-title">
+            <h1>About YAW ACADEMY</h1>
+            <p>Learn about our history, mission, values, and the team that makes it all possible.</p>
+        </section>
+
+        <!-- Introduction GIF -->
+        <!-- <div class="hero-gif" style="margin: 30px 0;">
+            <img src="images/about_school_community.gif" alt="About Our School" class="animated-gif">
+            <p class="gif-caption">Discover the Heart of YAW ACADEMY</p>
+        </div> -->
+
+        <!-- HISTORY SECTION -->
+        <section class="about-section">
+            <h2><i class="fas fa-history"></i> Our History</h2>
+            <p>YAW ACADEMY was founded in [Year] with a vision to provide accessible, quality education in [Location]. Starting with just [Number] students, we have grown into a respected institution nurturing young minds from Crèche to JHS.</p>
+            <p>Over the years, we have consistently adapted to modern teaching methods while maintaining our core commitment to discipline, character, and academic excellence.</p>
+        </section>
+
+        <!-- VISION, MISSION, VALUES -->
+        <section class="about-section">
+            <h2><i class="fas fa-bullseye"></i> Our Vision, Mission & Values</h2>
+            <div class="values-grid">
+                <div class="value-card">
+                    <i class="fas fa-eye"></i>
+                    <h3>Our Vision</h3>
+                    <p>To be a leading educational institution that produces globally competitive, morally upright, and innovative leaders.</p>
+                </div>
+                <div class="value-card">
+                    <i class="fas fa-flag"></i>
+                    <h3>Our Mission</h3>
+                    <p>To provide holistic education through a stimulating learning environment, dedicated staff, and technology integration, fostering each child's intellectual, social, and emotional growth.</p>
+                </div>
+                <div class="value-card">
+                    <i class="fas fa-heart"></i>
+                    <h3>Our Core Values</h3>
+                    <ul>
+                        <li><strong>Integrity:</strong> Honesty in all we do.</li>
+                        <li><strong>Excellence:</strong> Striving for the best in academics and character.</li>
+                        <li><strong>Respect:</strong> For self, others, and the environment.</li>
+                        <li><strong>Innovation:</strong> Embracing creative teaching and learning.</li>
+                        <li><strong>Community:</strong> Working together for success.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- SCHOOL ANTHEM & CREST -->
+        <section class="about-section">
+            <h2><i class="fas fa-music"></i> School Anthem & Crest</h2>
+            <div class="anthem-crest">
+                <div class="anthem">
+                    <h3>The School Anthem</h3>
+                    <p><em>[Here you will place the lyrics of your school anthem. For now, this is example text.]</em></p>
+                    <p>Hail YAW ACADEMY, our pride and joy,<br>
+                    Where knowledge and virtue we employ.<br>
+                    Striving for greatness day by day,<br>
+                    In our hearts, you'll forever stay.</p>
+                </div>
+                <div class="crest">
+                    <h3>Our Crest</h3>
+                    <div class="crest-placeholder"></div>
+                    <img src="images/logo.png" alt="Yaw Academy Crest" class="crest-img">
+                    <p><strong>Symbolism:</strong> The book represents knowledge, the torch symbolizes enlightenment, and the shield stands for protection and integrity.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ADMINISTRATION OVERVIEW -->
+        <section class="about-section">
+            <h2><i class="fas fa-users"></i> Administration & Staff</h2>
+            <p>Our school is led by a team of experienced educators and administrators committed to student success.</p>
+            <div class="staff-overview">       
+            <div class="staff-card">
+                <div class="staff-photo"><img src="images/staff_headteacher_henry_otu.jpg" alt="Mr. Henry Otu" class="staff-img"></div>
+                <h3>Mr. Henry Otu</h3>
+                <p><strong>Headteacher</strong></p>
+                <p>M.Ed, 15+ years experience</p>
+            </div>
+
+            <div class="staff-card">
+                <div class="staff-photo"><img src="images/staff_assistant_head.jpg" alt="Assistant Head" class="staff-img"></div>
+                <h3>[Assistant Head's Name]</h3>
+                <p><strong>Assistant Head</strong></p>
+                <p>B.Ed, 10+ years experience</p>
+            </div>
+
+            <div class="staff-card">
+                <div class="staff-photo"><img src="images/staff_department_heads.jpg" alt="Department Heads" class="staff-img"></div>
+                <h3>Department Heads</h3>
+                <p><strong>Science, Humanities, Languages</strong></p>
+                <p>Specialized leadership in each subject area.</p>
+            </div>
+
+            <div class="staff-card">
+                <div class="staff-photo"><img src="images/staff_teaching_team.jpg" alt="Teaching Staff" class="staff-img"></div>
+                <h3>Teaching Staff</h3>
+                <p><strong>Qualified Educators</strong></p>
+                <p>A team of dedicated, licensed teachers passionate about child development.</p>
+            </div>
+            </div>
+
+            <div class="text-center" style="text-align: center; margin-top: 30px;">
+                <a href="contact.html#staff" class="btn-primary">View Full Staff Directory</a>
+                <a href="gallery.html" class="btn-outline"><i class="fas fa-images"></i> Visit Gallery</a>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER (Same as index.html) -->
+    <div id="footer"></div>
+
+    <!-- JavaScript -->
+    <script src="js/auth.js"></script>
+    
+    <!-- Main JavaScript -->
+    <script>
+        // Load footer
+        fetch("footer.html")
+            .then(response => response.text())
+            .then(data => {
+                document.getElementById("footer").innerHTML = data;
+                // Initialize footer modals AFTER footer loads
+                initFooterModals();
+            });
+
+        // Function to set current year in footer
+        function setCurrentYear() {
+            const yearSpan = document.getElementById('currentYear');
+            if (yearSpan) {
+                yearSpan.textContent = new Date().getFullYear();
+            }
+        }
+
+        // Function to initialize modal functionality
+        function initFooterModals() {
+            const privacyLink = document.getElementById('privacyPolicyLink');
+            const termsLink = document.getElementById('termsOfUseLink');
+            
+            // Set current year
+            setCurrentYear();
+            
+            // Open Privacy Policy modal
+            if (privacyLink) {
+                privacyLink.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const modal = document.getElementById('privacyPolicyModal');
+                    if (modal) modal.style.display = 'flex';
+                });
+            }
+            
+            // Open Terms of Use modal
+            if (termsLink) {
+                termsLink.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const modal = document.getElementById('termsOfUseModal');
+                    if (modal) modal.style.display = 'flex';
+                });
+            }
+            
+            // Close modal functionality
+            document.querySelectorAll('.close-modal, .btn-accept').forEach(button => {
+                button.addEventListener('click', function() {
+                    const modalId = this.getAttribute('data-modal');
+                    const modal = document.getElementById(modalId);
+                    if (modal) modal.style.display = 'none';
+                });
+            });
+            
+            // Close modal when clicking outside
+            document.querySelectorAll('.modal').forEach(modal => {
+                modal.addEventListener('click', function(e) {
+                    if (e.target === this) {
+                        this.style.display = 'none';
+                    }
+                });
+            });
+            
+            // Close modal with Escape key
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    document.querySelectorAll('.modal').forEach(modal => {
+                        modal.style.display = 'none';
+                    });
+                }
+            });
+            
+            console.log('Footer modals initialized - ONCE');
+        }
+    </script>
+
+    <!-- Hamburger Menu JavaScript -->
+    <script>
+        // Hamburger menu functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const menuToggle = document.getElementById('menuToggle');
+            const menuIcon = document.getElementById('menuIcon');
+            const sidebarMenu = document.getElementById('sidebarMenu');
+            const sidebarOverlay = document.getElementById('sidebarOverlay');
+            const sidebarClose = document.getElementById('sidebarClose');
+            
+            // Open sidebar menu
+            menuToggle.addEventListener('click', function() {
+                sidebarMenu.classList.add('open');
+                sidebarOverlay.style.display = 'block';
+                menuIcon.classList.remove('fa-bars');
+                menuIcon.classList.add('fa-times');
+                document.body.style.overflow = 'hidden'; // Prevent scrolling
+            });
+            
+            // Close sidebar menu with X button
+            sidebarClose.addEventListener('click', function() {
+                closeSidebar();
+            });
+            
+            // Close sidebar menu with overlay click
+            sidebarOverlay.addEventListener('click', function() {
+                closeSidebar();
+            });
+            
+            // Close sidebar with Escape key
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    closeSidebar();
+                }
+            });
+            
+            // Close sidebar function
+            function closeSidebar() {
+                sidebarMenu.classList.remove('open');
+                sidebarOverlay.style.display = 'none';
+                menuIcon.classList.remove('fa-times');
+                menuIcon.classList.add('fa-bars');
+                document.body.style.overflow = ''; // Restore scrolling
+            }
+            
+            // Set active link in sidebar based on current page
+            const currentPage = window.location.pathname.split('/').pop();
+            const sidebarLinks = document.querySelectorAll('.sidebar-nav a');
+            
+            sidebarLinks.forEach(link => {
+                const linkPage = link.getAttribute('href');
+                if (linkPage === currentPage || 
+                    (currentPage === '' && linkPage === 'index.html') ||
+                    (currentPage === 'index.html' && linkPage === 'index.html')) {
+                    link.classList.add('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

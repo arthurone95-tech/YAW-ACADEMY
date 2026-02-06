@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YAW ACADEMY | Student Dashboard</title>
+    <!-- Add "css/" before each filename -->
+    <link rel="stylesheet" href="css/layout-components.css">
+    <link rel="stylesheet" href="css/pages-content.css">
+    <link rel="stylesheet" href="css/login-dashboard.css">
+    <link rel="stylesheet" href="css/results-reportcards.css">
+    <link rel="stylesheet" href="css/announcements.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
+</head>
+<body>
+    <!-- STUDENT HEADER -->
+    <header class="admin-header">
+        <div class="container header-container">
+            <!-- HAMBURGER MENU BUTTON ADDED HERE -->
+            <button class="sidebar-toggle" id="sidebarToggle">
+                <i class="fas fa-bars" id="sidebarIcon"></i>
+            </button>
+            
+            <div class="logo-area">
+                <img src="images/logo.png" alt="YAW ACADEMY Logo" class="logo">
+                <div class="logo-text">
+                    <h1>YAW ACADEMY</h1>
+                    <p class="motto">Student Portal</p>
+                </div>
+            </div>
+            
+            <div class="admin-user-info">
+                <div class="user-profile">
+                    <div class="user-avatar">
+                        <i class="fas fa-user-graduate"></i>
+                    </div>
+                    <div class="user-details">
+                        <span id="studentName">Loading...</span>
+                        <small id="studentClass">Class: Loading...</small>
+                    </div>
+                </div>
+                <button onclick="logoutUser()" class="btn-logout">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- SIDEBAR OVERLAY ADDED HERE (for mobile) -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- DASHBOARD LAYOUT -->
+    <div class="dashboard-container">
+        <!-- SIDEBAR (ID ADDED HERE) -->
+        <aside class="dashboard-sidebar" id="dashboardSidebar">
+            <nav class="sidebar-nav">
+                <ul>
+                    <li>
+                        <a href="#dashboard" class="active" data-section="dashboard">
+                            <i class="fas fa-tachometer-alt"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#announcements" data-section="announcements">
+                            <i class="fas fa-bullhorn"></i>
+                            <span>Announcements</span>
+                            <span class="badge" id="studentAnnouncementCount">0</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="view-results.html" onclick="return openViewResultsPage()">
+                            <i class="fas fa-chart-bar"></i>
+                            <span>My Results</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#profile" data-section="profile">
+                            <i class="fas fa-user"></i>
+                            <span>My Profile</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#timetable" data-section="timetable">
+                            <i class="fas fa-calendar-alt"></i>
+                            <span>Timetable</span>
+                        </a>
+                    </li>
+                </ul>
+                
+                <div class="sidebar-footer">
+                    <div class="system-status">
+                        <i class="fas fa-circle" style="color: #4CAF50;"></i>
+                        <span>Student Portal</span>
+                    </div>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- MAIN CONTENT AREA -->
+        <main class="dashboard-main">
+            <!-- Messages Container -->
+            <div id="messages"></div>
+            
+            <!-- Loading Indicator -->
+            <div id="loading" class="loading-indicator">
+                <i class="fas fa-spinner fa-spin"></i> Loading Student Dashboard...
+            </div>
+
+            <!-- DASHBOARD SECTION (Default View) -->
+            <section id="dashboardSection" class="dashboard-section active">
+                <div class="section-header">
+                    <h1><i class="fas fa-user-graduate"></i> Student Dashboard</h1>
+                    <p>Welcome to your personal academic portal.</p>
+                </div>
+
+<!-- STUDENT INFO CARD -->
+<div class="dashboard-card">
+    <div class="card-header">
+        <h3><i class="fas fa-user"></i> My Information</h3>
+    </div>
+    <div class="card-body">
+        <div class="student-info-grid">
+            <div class="info-item">
+                <i class="fas fa-id-card"></i>
+                <div>
+                    <h4>Student ID</h4>
+                    <p id="studentId">Loading...</p>
+                </div>
+            </div>
+            <div class="info-item">
+                <i class="fas fa-user"></i>
+                <div>
+                    <h4>Full Name</h4>
+                    <p id="studentFullName">Loading...</p>
+                </div>
+            </div>
+            <div class="info-item">
+                <i class="fas fa-school"></i>
+                <div>
+                    <h4>Class</h4>
+                    <p id="studentClassInfo">Loading...</p>
+                </div>
+            </div>
+            <div class="info-item">
+                <i class="fas fa-venus-mars"></i>
+                <div>
+                    <h4>Gender</h4>
+                    <p id="studentGender">Loading...</p>
+                </div>
+            </div>
+            <div class="info-item">
+                <i class="fas fa-birthday-cake"></i>
+                <div>
+                    <h4>Date of Birth</h4>
+                    <p id="studentDOB">Loading...</p>
+                </div>
+            </div>
+            <div class="info-item">
+                <i class="fas fa-phone"></i>
+                <div>
+                    <h4>Parent Phone</h4>
+                    <p id="parentPhone">Loading...</p>
+                </div>
+            </div>
+            <!-- REMOVED: Subjects item (as per instructions) -->
+            <!-- Added: Assigned Teacher Information -->
+            <div class="info-item">
+                <i class="fas fa-chalkboard-teacher"></i>
+                <div>
+                    <h4>Assigned Teacher</h4>
+                    <p id="assignedTeacherName">Loading...</p>
+                </div>
+            </div>
+            <div class="info-item">
+                <i class="fas fa-phone-alt"></i>
+                <div>
+                    <h4>Teacher Phone</h4>
+                    <p id="assignedTeacherPhone">Loading...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- STATS CARD - UPDATED (No subjects count) -->
+<div class="stats-grid">
+    <div class="stat-card primary">
+        <div class="stat-icon">
+            <i class="fas fa-user-graduate"></i>
+        </div>
+        <div class="stat-info">
+            <h3 id="totalSubjectsCount">-</h3>
+            <p>Class Level</p>
+        </div>
+    </div>
+</div>
+
+                <!-- DASHBOARD MESSAGE -->
+                <div class="dashboard-card">
+                    <div class="card-body">
+                        <div class="placeholder-content">
+                            <i class="fas fa-info-circle" style="color: #4CAF50; font-size: 48px;"></i>
+                            <h3>Welcome to Your Dashboard</h3>
+                            <p>Use the sidebar to navigate to different sections of your portal.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ANNOUNCEMENTS SECTION -->
+            <section id="announcementsSection" class="dashboard-section">
+                <div class="section-header">
+                    <h1><i class="fas fa-bullhorn"></i> Student Announcements</h1>
+                    <p>Important updates and information for students.</p>
+                    <div class="section-actions">
+                        <button class="btn-primary" onclick="loadStudentAnnouncements()">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="dashboard-card">
+                    <div class="card-body">
+                        <div class="announcements-container" id="studentAnnouncements">
+                            <div class="loading-announcements">
+                                <i class="fas fa-spinner fa-spin"></i>
+                                <p>Loading announcements...</p>
+                            </div>
+                        </div>
+                        
+                        <div class="announcements-note">
+                            <p><i class="fas fa-info-circle"></i> These announcements are specifically for students or are public announcements.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PROFILE SECTION -->
+            <section id="profileSection" class="dashboard-section">
+                <div class="placeholder-content">
+                    <i class="fas fa-user"></i>
+                    <h2>My Profile</h2>
+                    <p>Coming soon...</p>
+                </div>
+            </section>
+            
+            <section id="timetableSection" class="dashboard-section">
+                <div class="placeholder-content">
+                    <i class="fas fa-calendar-alt"></i>
+                    <h3>Class Timetable</h3>
+                    <p>Coming soon...</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="js/auth.js"></script>
+    <script src="js/student.js"></script>
+    <script src="js/announcements.js"></script>
+    <script src="js/utils.js"></script>
+    <script>
+        // Helper function for opening view results page
+        function openViewResultsPage() {
+            window.open('view-results.html', '_blank');
+            return false; // Prevent default link behavior
+        }
+        
+        // Wait for Firebase to be ready, then initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Student dashboard DOM loaded');
+            
+            // Wait for auth to be ready
+            const unsubscribe = auth.onAuthStateChanged(async (user) => {
+                unsubscribe(); // Stop listening
+                
+                if (user) {
+                    console.log('Student user found:', user.email);
+                    
+                    // Check if user is student
+                    try {
+                        const userDoc = await db.collection('users').doc(user.uid).get();
+                        if (!userDoc.exists || userDoc.data().role !== 'student') {
+                            console.log('User is not a student, redirecting...');
+                            window.location.href = 'login.html';
+                            return;
+                        }
+                        
+                        // Small delay to ensure everything is loaded
+                        setTimeout(() => {
+                            initializeStudentDashboard();
+                        }, 100);
+                        
+                    } catch (error) {
+                        console.error('Error checking student role:', error);
+                        window.location.href = 'login.html';
+                    }
+                } else {
+                    console.log('No user found, redirecting to login');
+                    window.location.href = 'login.html';
+                }
+            });
+        });
+    </script>
+    <script>
+// Debug script
+console.log("Page loaded successfully");
+console.log("Firebase auth:", auth ? "Loaded" : "Not loaded");
+console.log("Firebase db:", db ? "Loaded" : "Not loaded");
+
+// Test if we can access Firestore
+setTimeout(async () => {
+    try {
+        console.log("Testing Firestore connection...");
+        const test = await db.collection("announcements").limit(1).get();
+        console.log("Firestore test result:", test.size, "announcements found");
+        
+        if (test.size > 0) {
+            test.forEach(doc => {
+                console.log("Announcement found:", doc.data());
+            });
+        }
+    } catch (error) {
+        console.error("Firestore test error:", error.message);
+    }
+}, 2000);
+</script>
+</body>
+</html>

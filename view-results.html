@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YAW ACADEMY | My Results</title>
+            <!-- Add "css/" before each filename -->
+    <link rel="stylesheet" href="css/layout-components.css">
+    <link rel="stylesheet" href="css/pages-content.css">
+    <link rel="stylesheet" href="css/login-dashboard.css">
+    <link rel="stylesheet" href="css/results-reportcards.css">
+    <link rel="stylesheet" href="css/announcements.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
+</head>
+<body>
+    <!-- STUDENT HEADER -->
+    <header class="admin-header">
+        <div class="container header-container">
+            <div class="logo-area">
+                <img src="images/logo.png" alt="YAW ACADEMY Logo" class="logo">
+                <div class="logo-text">
+                    <h1>YAW ACADEMY</h1>
+                    <p class="motto">My Academic Results</p>
+                </div>
+            </div>
+            
+            <div class="admin-user-info">
+                <div class="user-profile">
+                    <div class="user-avatar">
+                        <i class="fas fa-user-graduate"></i>
+                    </div>
+                    <div class="user-details">
+                        <span id="studentName">Loading...</span>
+                        <small id="studentClass">Class: Loading...</small>
+                    </div>
+                </div>
+                <button onclick="goToStudentDashboard()" class="btn-outline">
+                    <i class="fas fa-arrow-left"></i> Back to Dashboard
+                </button>
+                <button onclick="logoutUser()" class="btn-logout">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="dashboard-main" style="margin-left: 0;">
+        <!-- Messages Container -->
+        <div id="messages"></div>
+        
+        <!-- Loading Indicator -->
+        <div id="loading" class="loading-indicator">
+            <i class="fas fa-spinner fa-spin"></i> Loading Your Results...
+        </div>
+
+        <div class="section-header">
+            <h1><i class="fas fa-chart-bar"></i> My Academic Results</h1>
+            <p>View and download your academic performance reports</p>
+        </div>
+
+        <!-- SELECTION FILTERS -->
+        <div class="filters-card">
+            <div class="filter-row">
+                <div class="filter-group">
+                    <label><i class="fas fa-calendar"></i> Academic Year:</label>
+                    <select id="filterYear">
+                        <option value="all">All Years</option>
+                        <!-- Years will be populated by JavaScript -->
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label><i class="fas fa-book"></i> Term:</label>
+                    <select id="filterTerm">
+                        <option value="all">All Terms</option>
+                        <option value="Term 1">Term 1</option>
+                        <option value="Term 2">Term 2</option>
+                        <option value="Term 3">Term 3</option>
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label><i class="fas fa-sort"></i> Sort by:</label>
+                    <select id="sortBy">
+                        <option value="date">Most Recent</option>
+                        <option value="term">Term Order</option>
+                        <option value="score">Highest Score</option>
+                    </select>
+                </div>
+                
+                <button class="btn-primary" onclick="loadMyResults()">
+                    <i class="fas fa-search"></i> Load Results
+                </button>
+            </div>
+        </div>
+
+        <!-- RESULTS SUMMARY -->
+        <div class="stats-grid">
+            <div class="stat-card primary">
+                <div class="stat-icon">
+                    <i class="fas fa-file-alt"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="totalReports">0</h3>
+                    <p>Total Reports</p>
+                </div>
+            </div>
+            
+            <div class="stat-card success">
+                <div class="stat-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="averageScore">0%</h3>
+                    <p>Average Score</p>
+                </div>
+            </div>
+            
+            <div class="stat-card warning">
+                <div class="stat-icon">
+                    <i class="fas fa-trophy"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="bestSubject">-</h3>
+                    <p>Best Subject</p>
+                </div>
+            </div>
+            
+            <div class="stat-card info">
+                <div class="stat-icon">
+                    <i class="fas fa-calendar-alt"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="latestTerm">-</h3>
+                    <p>Latest Term</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- RESULTS LIST -->
+        <div class="dashboard-card">
+            <div class="card-header">
+                <h3><i class="fas fa-list"></i> My Results History</h3>
+                <div class="table-info">
+                    Showing <span id="resultsCount">0</span> result reports
+                </div>
+                <div class="card-actions">
+                    <button class="btn-outline btn-sm" onclick="downloadAllResults()">
+                        <i class="fas fa-download"></i> Download All
+                    </button>
+                    <button class="btn-primary btn-sm" onclick="printAllMyResults()">
+                        <i class="fas fa-print"></i> Print All
+                    </button>
+                </div>
+            </div>
+            
+            <div class="card-body">
+                <div id="resultsList" class="results-list">
+                    <!-- Results will be loaded here -->
+                    <div class="text-center">
+                        <i class="fas fa-spinner fa-spin"></i> Loading your results...
+                    </div>
+                </div>
+                
+                <div class="table-footer">
+                    <p><i class="fas fa-info-circle"></i> Click on any result to view detailed report card</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- PERFORMANCE CHART -->
+        <div class="dashboard-card">
+            <div class="card-header">
+                <h3><i class="fas fa-chart-line"></i> Performance Trend</h3>
+                <p>Your academic progress over time</p>
+            </div>
+            <div class="card-body">
+                <div id="performanceChartContainer">
+                    <canvas id="performanceChart"></canvas>
+                </div>
+                <div class="chart-note">
+                    <p><i class="fas fa-info-circle"></i> This chart shows your average scores across different terms</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- REPORT CARD VIEW MODAL -->
+    <div id="reportCardModal" class="modal">
+        <div class="modal-content" style="max-width: 900px; max-height: 90vh;">
+            <div class="modal-header">
+                <h2><i class="fas fa-file-alt"></i> Report Card</h2>
+                <button class="modal-close" onclick="closeModal('reportCardModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="reportCardView">
+                    <!-- Report card will be generated here -->
+                    <div class="text-center">
+                        <i class="fas fa-spinner fa-spin"></i> Loading report card...
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-outline" onclick="closeModal('reportCardModal')">
+                    <i class="fas fa-times"></i> Close
+                </button>
+                <button class="btn-primary" onclick="printCurrentReportCard()">
+                    <i class="fas fa-print"></i> Print Report
+                </button>
+                <button class="btn-success" onclick="downloadCurrentReportCard()">
+                    <i class="fas fa-download"></i> Download PDF
+                </button>
+                <button class="btn-info" onclick="shareReportCard()">
+                    <i class="fas fa-share"></i> Share
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-content">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Processing...</p>
+        </div>
+    </div>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- JavaScript -->
+    <script src="js/auth.js"></script>
+    <script src="js/student.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/student-results.js"></script>
+    
+    <script>
+        // Navigation function
+        function goToStudentDashboard() {
+            window.location.href = 'student-dashboard.html';
+        }
+        
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('View Results page loaded');
+            
+            // Check authentication and initialize
+            const unsubscribe = auth.onAuthStateChanged(async (user) => {
+                unsubscribe();
+                
+                if (user) {
+                    try {
+                        // Check if user is student
+                        const userDoc = await db.collection('users').doc(user.uid).get();
+                        if (!userDoc.exists || userDoc.data().role !== 'student') {
+                            window.location.href = 'login.html';
+                            return;
+                        }
+                        
+                        // Set student name
+                        const studentDoc = await db.collection('students').doc(user.uid).get();
+                        if (studentDoc.exists) {
+                            const studentData = studentDoc.data();
+                            const fullName = `${studentData.firstName || ''} ${studentData.lastName || ''}`.trim();
+                            document.getElementById('studentName').textContent = fullName || 'Student';
+                            document.getElementById('studentClass').textContent = `Class: ${studentData.class ? studentData.class.toUpperCase() : 'Not Assigned'}`;
+                        }
+                        
+                        // Initialize results page
+                        setTimeout(() => {
+                            initializeViewResultsPage();
+                        }, 100);
+                        
+                    } catch (error) {
+                        console.error('Error checking student role:', error);
+                        window.location.href = 'login.html';
+                    }
+                } else {
+                    window.location.href = 'login.html';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
