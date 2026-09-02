@@ -16,6 +16,7 @@
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
     <script src="js/firebase-config.js"></script>
+    <script src="js/school-data.js"></script>
 </head>
 <body>
     <!-- TEACHER HEADER -->
@@ -495,47 +496,14 @@
                 currentClassValue = 'jhs3';
             }
             
-            // Define promotion flow
-            const promotionFlow = {
-                'creche': 'nursery1',
-                'nursery1': 'nursery2',
-                'nursery2': 'kg1',
-                'kg1': 'kg2',
-                'kg2': 'basic1',
-                'basic1': 'basic2',
-                'basic2': 'basic3',
-                'basic3': 'basic4',
-                'basic4': 'basic5',
-                'basic5': 'basic6',
-                'basic6': 'jhs1',
-                'jhs1': 'jhs2',
-                'jhs2': 'jhs3',
-                'jhs3': 'graduated'
-            };
-            
-            // Get the correct next class
+            // Get the correct next class (promotion flow from js/school-data.js)
             const correctNextClass = promotionFlow[currentClassValue];
             
             if (currentClassValue && selectedValue !== correctNextClass && selectedValue !== 'graduated') {
                 // Show warning
-                let correctClassLabel = '';
-                switch(correctNextClass) {
-                    case 'nursery1': correctClassLabel = 'Nursery 1'; break;
-                    case 'nursery2': correctClassLabel = 'Nursery 2'; break;
-                    case 'kg1': correctClassLabel = 'Kindergarten 1'; break;
-                    case 'kg2': correctClassLabel = 'Kindergarten 2'; break;
-                    case 'basic1': correctClassLabel = 'Basic 1'; break;
-                    case 'basic2': correctClassLabel = 'Basic 2'; break;
-                    case 'basic3': correctClassLabel = 'Basic 3'; break;
-                    case 'basic4': correctClassLabel = 'Basic 4'; break;
-                    case 'basic5': correctClassLabel = 'Basic 5'; break;
-                    case 'basic6': correctClassLabel = 'Basic 6'; break;
-                    case 'jhs1': correctClassLabel = 'JHS 1'; break;
-                    case 'jhs2': correctClassLabel = 'JHS 2'; break;
-                    case 'jhs3': correctClassLabel = 'JHS 3'; break;
-                    case 'graduated': correctClassLabel = 'Graduated'; break;
-                    default: correctClassLabel = correctNextClass;
-                }
+                let correctClassLabel = correctNextClass === 'graduated'
+                    ? 'Graduated'
+                    : getClassDisplayName(correctNextClass);
                 
                 if (correctNextClass) {
                     promotionWarningText.textContent = `Warning: According to promotion rules, this student should be promoted to ${correctClassLabel}. Please review your selection.`;

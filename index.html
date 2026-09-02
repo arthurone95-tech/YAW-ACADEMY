@@ -81,7 +81,7 @@
                 <li><a href="contact.html"><i class="fas fa-address-book"></i> Contact</a></li>
                 <li><a href="gallery.html"><i class="fas fa-images"></i> Gallery</a></li>
                 <li><a href="login.html"><i class="fas fa-sign-in-alt"></i> Portal Login</a></li>
-                <li><a href="contact.html"><i class="fas fa-edit"></i> Apply Now</a></li>
+                <li><a href="apply.html"><i class="fas fa-edit"></i> Apply Now</a></li>
             </ul>
         </nav>
     </div>
@@ -153,7 +153,7 @@
             
             <!-- Animated GIF element -->
        <!-- <div class="hero-gif">
-                <img src="images/homepage_learning.gif" alt="Learning animation" class="animated-gif">
+                <img loading="lazy" decoding="async" src="images/homepage_learning.gif" alt="Learning animation" class="animated-gif">
                 <p class="gif-caption">Interactive Learning Experience</p>
             </div>   -->
         </section>
@@ -168,7 +168,7 @@
             <div class="news-grid">
                 <div class="news-card">
                     <div class="news-image">
-                        <img src="images/science_fair_winners.jpg" alt="Science Fair">
+                        <img loading="lazy" decoding="async" src="images/science_fair_winners.jpg" alt="Science Fair">
                         <div class="news-date">
                             <span class="day">16</span>
                             <span class="month">Mar</span>
@@ -177,13 +177,13 @@
                     <div class="news-content">
                         <h3>Science Fair 2024 Winners Announced</h3>
                         <p>Our annual Science Fair concluded with amazing projects from students. Congratulations to all participants!</p>
-                        <a href="#" class="read-more">Read More <i class="fas fa-arrow-right"></i></a>
+                        <a href="news.html" class="read-more">Read More <i class="fas fa-arrow-right"></i></a>
                     </div>
                 </div>
                 
                 <div class="news-card">
                     <div class="news-image">
-                        <img src="images/parent_teacher_conference.jpg" alt="Parent-Teacher Conference">
+                        <img loading="lazy" decoding="async" src="images/parent_teacher_conference.jpg" alt="Parent-Teacher Conference">
                         <div class="news-date">
                             <span class="day">22</span>
                             <span class="month">Mar</span>
@@ -192,13 +192,13 @@
                     <div class="news-content">
                         <h3>Parent-Teacher Conference Schedule</h3>
                         <p>The next parent-teacher conference will be held on April 10-12. Please book your slot online.</p>
-                        <a href="#" class="read-more">View Schedule <i class="fas fa-arrow-right"></i></a>
+                        <a href="contact.html" class="read-more">View Schedule <i class="fas fa-arrow-right"></i></a>
                     </div>
                 </div>
                 
                 <div class="news-card">
                     <div class="news-image">
-                        <img src="images/library_new_books.jpg" alt="Library Books">
+                        <img loading="lazy" decoding="async" src="images/library_new_books.jpg" alt="Library Books">
                         <div class="news-date">
                             <span class="day">01</span>
                             <span class="month">Apr</span>
@@ -207,7 +207,7 @@
                     <div class="news-content">
                         <h3>New Library Resources Available</h3>
                         <p>We've added 200+ new books to our library. Students can now access more learning materials.</p>
-                        <a href="#" class="read-more">Browse Catalog <i class="fas fa-arrow-right"></i></a>
+                        <a href="levels.html" class="read-more">Browse Catalog <i class="fas fa-arrow-right"></i></a>
                     </div>
                 </div>
             </div>
@@ -279,6 +279,7 @@
 
     <!-- Link to our JavaScript files -->
     <script src="js/auth.js"></script>
+    <script src="js/utils.js"></script>
     <script src="js/announcements.js"></script>
     
     <!-- Slideshow JavaScript -->
@@ -465,59 +466,59 @@
     <div id="calendarModal" class="modal">
         <div class="modal-content">
             <div class="modal-header">
-                <h2><i class="fas fa-calendar-alt"></i> Academic Calendar 2024/2025</h2>
+                <h2><i class="fas fa-calendar-alt"></i> Academic Calendar 2026/2027</h2>
                 <button class="close-modal">&times;</button>
             </div>
             <div class="modal-body">
                 <div class="calendar-terms">
                     <!-- Term 1 -->
                     <div class="term-card active-term" id="term1">
-                        <h3>Term 1: September - December 2024</h3>
+                        <h3>Term 1: September - December 2026</h3>
                         <ul>
-                            <li><strong>Term Begins:</strong> September 9, 2024</li>
-                            <li><strong>Mid-Term Break:</strong> October 21-25, 2024</li>
-                            <li><strong>End of Term:</strong> December 13, 2024</li>
-                            <li><strong>Vacation:</strong> December 16, 2024 - January 10, 2025</li>
+                            <li><strong>Term Begins:</strong> September 7, 2026</li>
+                            <li><strong>Mid-Term Break:</strong> October 19-23, 2026</li>
+                            <li><strong>End of Term:</strong> December 18, 2026</li>
+                            <li><strong>Vacation:</strong> December 21, 2026 - January 8, 2027</li>
                         </ul>
                         <div class="key-events">
                             <h4>Key Events:</h4>
-                            <p>• Opening Assembly & Orientation (Sep 9)</p>
-                            <p>• Inter-House Sports Competition (Nov 15)</p>
-                            <p>• Parent-Teacher Conference (Dec 5)</p>
+                            <p>• Opening Assembly & Orientation (Sep 7)</p>
+                            <p>• Inter-House Sports Competition (Nov 13)</p>
+                            <p>• Parent-Teacher Conference (Dec 4)</p>
                         </div>
                     </div>
                     
                     <!-- Term 2 -->
                     <div class="term-card" id="term2">
-                        <h3>Term 2: January - March 2025</h3>
+                        <h3>Term 2: January - March 2027</h3>
                         <ul>
-                            <li><strong>Term Begins:</strong> January 13, 2025</li>
-                            <li><strong>Mid-Term Break:</strong> February 17-21, 2025</li>
-                            <li><strong>End of Term:</strong> March 28, 2025</li>
-                            <li><strong>Vacation:</strong> March 31 - April 11, 2025</li>
+                            <li><strong>Term Begins:</strong> January 11, 2027</li>
+                            <li><strong>Mid-Term Break:</strong> February 15-19, 2027</li>
+                            <li><strong>End of Term:</strong> March 26, 2027</li>
+                            <li><strong>Vacation:</strong> March 29 - April 9, 2027</li>
                         </ul>
                         <div class="key-events">
                             <h4>Key Events:</h4>
-                            <p>• Science & Technology Fair (Feb 10)</p>
-                            <p>• Cultural Day Celebration (Mar 7)</p>
-                            <p>• Term 2 Examinations (Mar 17-21)</p>
+                            <p>• Science & Technology Fair (Feb 12)</p>
+                            <p>• Cultural Day Celebration (Mar 5)</p>
+                            <p>• Term 2 Examinations (Mar 15-19)</p>
                         </div>
                     </div>
                     
                     <!-- Term 3 -->
                     <div class="term-card" id="term3">
-                        <h3>Term 3: April - July 2025</h3>
+                        <h3>Term 3: April - July 2027</h3>
                         <ul>
-                            <li><strong>Term Begins:</strong> April 14, 2025</li>
-                            <li><strong>Mid-Term Break:</strong> May 26-30, 2025</li>
-                            <li><strong>End of Term:</strong> July 25, 2025</li>
-                            <li><strong>Long Vacation:</strong> July 28 - September 5, 2025</li>
+                            <li><strong>Term Begins:</strong> April 12, 2027</li>
+                            <li><strong>Mid-Term Break:</strong> May 24-28, 2027</li>
+                            <li><strong>End of Term:</strong> July 23, 2027</li>
+                            <li><strong>Long Vacation:</strong> July 26 - September 3, 2027</li>
                         </ul>
                         <div class="key-events">
                             <h4>Key Events:</h4>
-                            <p>• Career Day (May 9)</p>
-                            <p>• Graduation Ceremony (July 18)</p>
-                            <p>• Prize-Giving Day (July 24)</p>
+                            <p>• Career Day (May 7)</p>
+                            <p>• Graduation Ceremony (July 16)</p>
+                            <p>• Prize-Giving Day (July 22)</p>
                         </div>
                     </div>
                 </div>
@@ -593,30 +594,6 @@
                 }
             });
         });
-    </script>
-
-    <script>
-        // Debug script
-        console.log("Page loaded successfully");
-        console.log("Firebase auth:", auth ? "Loaded" : "Not loaded");
-        console.log("Firebase db:", db ? "Loaded" : "Not loaded");
-
-        // Test if we can access Firestore
-        setTimeout(async () => {
-            try {
-                console.log("Testing Firestore connection...");
-                const test = await db.collection("announcements").limit(1).get();
-                console.log("Firestore test result:", test.size, "announcements found");
-                
-                if (test.size > 0) {
-                    test.forEach(doc => {
-                        console.log("Announcement found:", doc.data());
-                    });
-                }
-            } catch (error) {
-                console.error("Firestore test error:", error.message);
-            }
-        }, 2000);
     </script>
 
 </body>

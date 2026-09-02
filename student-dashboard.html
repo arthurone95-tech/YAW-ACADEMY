@@ -16,6 +16,7 @@
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
     <script src="js/firebase-config.js"></script>
+    <script src="js/school-data.js"></script>
 </head>
 <body>
     <!-- STUDENT HEADER -->
@@ -74,7 +75,7 @@
                         </a>
                     </li>
                     <li>
-                        <a href="view-results.html" onclick="return openViewResultsPage()">
+                        <a href="#results" data-section="results">
                             <i class="fas fa-chart-bar"></i>
                             <span>My Results</span>
                         </a>
@@ -241,6 +242,35 @@
                 </div>
             </section>
 
+            <!-- RESULTS SECTION -->
+            <section id="resultsSection" class="dashboard-section">
+                <div class="section-header">
+                    <h1><i class="fas fa-chart-bar"></i> My Results</h1>
+                    <p>Your latest academic results.</p>
+                    <div class="section-actions">
+                        <button class="btn-primary" onclick="openViewResultsPage()">
+                            <i class="fas fa-external-link-alt"></i> Open Full Results
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <h3>Recent Results</h3>
+                    </div>
+                    <div class="card-body">
+                        <div id="resultsContainer">
+                            <div class="loading-indicator" style="display:block; position:static;">
+                                <i class="fas fa-spinner fa-spin"></i> Loading results...
+                            </div>
+                        </div>
+                        <div class="results-page-link">
+                            <p><i class="fas fa-info-circle"></i> For the full report card view with positions and printing, open the complete results page.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
             <!-- PROFILE SECTION -->
             <section id="profileSection" class="dashboard-section">
                 <div class="placeholder-content">
@@ -292,10 +322,8 @@
                             return;
                         }
                         
-                        // Small delay to ensure everything is loaded
-                        setTimeout(() => {
-                            initializeStudentDashboard();
-                        }, 100);
+                        // Small delay removed: initialize directly once auth resolves
+                        initializeStudentDashboard();
                         
                     } catch (error) {
                         console.error('Error checking student role:', error);

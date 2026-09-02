@@ -17,6 +17,7 @@
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
     <script src="js/firebase-config.js"></script>
+    <script src="js/school-data.js"></script>
     <!-- Chart.js for statistics -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
@@ -307,6 +308,14 @@
                         <label><i class="fas fa-search"></i> Search:</label>
                         <input type="text" id="searchStudents" placeholder="Search by name, ID, or parent phone...">
                     </div>
+                    <div class="filter-group">
+                        <label><i class="fas fa-filter"></i> Status:</label>
+                        <select id="filterStudentStatus">
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                            <option value="all">All</option>
+                        </select>
+                    </div>
                     <button class="btn-primary" onclick="loadStudents()">
                         <i class="fas fa-sync-alt"></i> Apply Filters
                     </button>
@@ -393,6 +402,14 @@
                     <div class="filter-group">
                         <label><i class="fas fa-search"></i> Search:</label>
                         <input type="text" id="searchTeachers" placeholder="Search by name, email, or phone...">
+                    </div>
+                    <div class="filter-group">
+                        <label><i class="fas fa-filter"></i> Status:</label>
+                        <select id="filterTeacherStatus">
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                            <option value="all">All</option>
+                        </select>
                     </div>
                     <button class="btn-primary" onclick="loadTeachers()">
                         <i class="fas fa-sync-alt"></i> Apply Filters
@@ -872,10 +889,7 @@
                 
                 if (user) {
                     console.log('User found:', user.email);
-                    // Small delay to ensure everything is loaded
-                    setTimeout(() => {
-                        initializeDashboard();
-                    }, 100);
+                    initializeDashboard();
                 } else {
                     console.log('No user found, redirecting to login');
                     window.location.href = 'login.html';

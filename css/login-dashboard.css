@@ -905,6 +905,123 @@
     margin-left: auto;
 }
 
+.badge.status-inactive {
+    background-color: var(--danger-red, #dc3545);
+    margin-left: clamp(6px, 1vw, 8px);
+}
+
+tr.row-inactive td {
+    opacity: 0.55;
+}
+
+/* Student dashboard results summary */
+.results-summary-list {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(10px, 1.5vw, 14px);
+}
+
+.results-summary-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: clamp(8px, 1.5vw, 12px);
+    padding: clamp(12px, 1.8vw, 16px);
+    border: 1px solid var(--light-gray);
+    border-left: 4px solid var(--bright-blue);
+    border-radius: 8px;
+    background: var(--white, #ffffff);
+}
+
+.results-summary-main {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: clamp(8px, 1.2vw, 12px);
+    min-width: 0;
+}
+
+.results-summary-main h4 {
+    margin: 0;
+    font-size: clamp(0.95rem, 1.3vw, 1.05rem);
+}
+
+.results-summary-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    text-align: right;
+}
+
+.results-summary-info .stat-value {
+    font-weight: 600;
+    color: var(--bright-blue);
+}
+
+.results-page-link {
+    margin-top: clamp(12px, 1.8vw, 16px);
+    padding-top: clamp(10px, 1.5vw, 12px);
+    border-top: 1px dashed var(--light-gray);
+    color: var(--gray);
+    font-size: clamp(0.8rem, 1.1vw, 0.9rem);
+}
+
+@media (max-width: 600px) {
+    .results-summary-info {
+        align-items: flex-start;
+        text-align: left;
+    }
+}
+
+/* Read-only profile modal */
+.profile-detail-section {
+    margin-bottom: clamp(14px, 2vw, 18px);
+    padding-bottom: clamp(10px, 1.5vw, 12px);
+    border-bottom: 1px solid var(--light-gray);
+}
+
+.profile-detail-section h3 {
+    margin: 0 0 clamp(4px, 0.8vw, 6px) 0;
+    font-size: clamp(1.1rem, 1.6vw, 1.3rem);
+    color: var(--dark-blue, #0a2a6b);
+}
+
+.profile-subtitle {
+    margin: 0;
+    color: var(--gray);
+    font-size: clamp(0.85rem, 1.2vw, 0.95rem);
+}
+
+.profile-detail-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: clamp(0.85rem, 1.2vw, 0.95rem);
+}
+
+.profile-detail-table tr {
+    border-bottom: 1px solid var(--light-gray);
+}
+
+.profile-detail-table td {
+    padding: clamp(8px, 1.2vw, 10px) clamp(6px, 1vw, 8px);
+    vertical-align: top;
+}
+
+.profile-detail-table td:first-child {
+    color: var(--gray);
+    white-space: nowrap;
+    width: 45%;
+}
+
+@media (max-width: 600px) {
+    .profile-detail-table td:first-child {
+        white-space: normal;
+        width: 40%;
+    }
+}
+
 .sidebar-footer {
     padding: clamp(15px, 2.5vw, 20px) clamp(15px, 2.5vw, 25px);
     border-top: 1px solid var(--light-gray);
