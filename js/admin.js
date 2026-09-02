@@ -10,55 +10,12 @@ console.log('showCreateTeacherModal function exists:', typeof showCreateTeacherM
 let currentUser = null;
 let students = [];
 let teachers = [];
+let editingStudentId = null;
+let editingTeacherId = null;
 let currentPage = 1;
 const itemsPerPage = 10;
 
-// UPDATED: Class levels with Nursery 1/2 and Kindergarten 1/2
-const classLevels = [
-    { value: 'creche', label: 'Crèche' },
-    { value: 'nursery1', label: 'Nursery 1' },
-    { value: 'nursery2', label: 'Nursery 2' },
-    { value: 'kg1', label: 'Kindergarten 1' },
-    { value: 'kg2', label: 'Kindergarten 2' },
-    { value: 'basic1', label: 'Basic 1' },
-    { value: 'basic2', label: 'Basic 2' },
-    { value: 'basic3', label: 'Basic 3' },
-    { value: 'basic4', label: 'Basic 4' },
-    { value: 'basic5', label: 'Basic 5' },
-    { value: 'basic6', label: 'Basic 6' },
-    { value: 'jhs1', label: 'JHS 1' },
-    { value: 'jhs2', label: 'JHS 2' },
-    { value: 'jhs3', label: 'JHS 3' }
-];
-
-// NEW: Promotion flow mapping
-const promotionFlow = {
-    'creche': 'nursery1',
-    'nursery1': 'nursery2',
-    'nursery2': 'kg1',
-    'kg1': 'kg2',
-    'kg2': 'basic1',
-    'basic1': 'basic2',
-    'basic2': 'basic3',
-    'basic3': 'basic4',
-    'basic4': 'basic5',
-    'basic5': 'basic6',
-    'basic6': 'jhs1',
-    'jhs1': 'jhs2',
-    'jhs2': 'jhs3',
-    'jhs3': 'graduated' // End of school
-};
-
-// NEW: Get next class for promotion
-function getNextClass(currentClass) {
-    return promotionFlow[currentClass] || null;
-}
-
-// NEW: Get display name for class
-function getClassDisplayName(classValue) {
-    const classObj = classLevels.find(c => c.value === classValue);
-    return classObj ? classObj.label : classValue.toUpperCase();
-}
+// Class levels, promotion flow and class helpers now come from js/school-data.js
 
 // Qualification options for dropdown
 const qualificationOptions = [
@@ -305,6 +262,12 @@ async function loadEnrollmentTable() {
             };
         }
         
+        // The first (oldest) year in the window is not year zero. Students
+        // created before the window who are still with the school count
+        // toward the population baseline of every year shown.
+        const firstYear = currentYear - 4;
+        let existingAtStart = 0;
+
         // Process each student
         studentsSnapshot.forEach(doc => {
             const student = doc.data();
@@ -312,10 +275,16 @@ async function loadEnrollmentTable() {
             const year = createdAt.getFullYear();
             const academicYear = `${year}-${year + 1}`;
             
-            // Add to appropriate year
             if (enrollmentByYear[academicYear]) {
                 enrollmentByYear[academicYear].added++;
                 enrollmentByYear[academicYear].students.push(student);
+            } else if (year < firstYear) {
+                // Created before the window; counts toward the baseline unless
+                // they were already removed before the window started.
+                const removedYear = student.removedAt ? new Date(student.removedAt.seconds * 1000).getFullYear() : null;
+                if (!removedYear || removedYear >= firstYear) {
+                    existingAtStart++;
+                }
             }
             
             // Check if student is removed (has removedAt field)
@@ -332,7 +301,7 @@ async function loadEnrollmentTable() {
         
         // Render table
         let tableHTML = '';
-        let previousTotal = 0;
+        let previousTotal = existingAtStart;
         
         // Sort years in descending order (most recent first)
         const sortedYears = Object.keys(enrollmentByYear).sort((a, b) => {
@@ -410,6 +379,8 @@ async function loadStudents() {
         // Get filters
         const classFilter = document.getElementById('filterClass').value;
         const searchQuery = document.getElementById('searchStudents').value.toLowerCase();
+        const statusFilterEl = document.getElementById('filterStudentStatus');
+        const statusFilter = statusFilterEl ? statusFilterEl.value : 'active';
         
         // Query students
         let query = db.collection('students');
@@ -439,6 +410,13 @@ async function loadStudents() {
                 (student.studentId && student.studentId.toLowerCase().includes(searchQuery)) ||
                 (student.parentPhone && student.parentPhone.includes(searchQuery))
             );
+        }
+        
+        // Apply status filter (soft-deactivation)
+        if (statusFilter === 'active') {
+            students = students.filter(student => student.isActive !== false);
+        } else if (statusFilter === 'inactive') {
+            students = students.filter(student => student.isActive === false);
         }
         
         // Update counts
@@ -493,25 +471,33 @@ function renderStudentsTable() {
         const parentPhone = student.parentPhone || 'N/A';
         const dateAdded = student.createdAt ? 
             new Date(student.createdAt.seconds * 1000).toLocaleDateString() : 'N/A';
+        const isInactive = student.isActive === false;
         
         tableHTML += `
-            <tr>
-                <td><strong>${studentId}</strong></td>
-                <td>${fullName}</td>
-                <td><span class="badge">${studentClass}</span></td>
-                <td>${gender}</td>
-                <td>${parentPhone}</td>
+            <tr class="${isInactive ? 'row-inactive' : ''}">
+                <td><strong>${AppUtils.sanitizeInput(studentId)}</strong></td>
+                <td>
+                    ${AppUtils.sanitizeInput(fullName)}
+                    ${isInactive ? '<span class="badge status-inactive">Inactive</span>' : ''}
+                </td>
+                <td><span class="badge">${AppUtils.sanitizeInput(studentClass)}</span></td>
+                <td>${AppUtils.sanitizeInput(gender)}</td>
+                <td>${AppUtils.sanitizeInput(parentPhone)}</td>
                 <td>${dateAdded}</td>
                 <td>
-                    <button class="btn-outline btn-sm" onclick="viewStudent('${student.id}')">
+                    <button class="btn-outline btn-sm" onclick="editStudent('${student.id}')" title="View / Edit">
                         <i class="fas fa-eye"></i>
                     </button>
                     <button class="btn-outline btn-sm" onclick="editStudent('${student.id}')">
                         <i class="fas fa-edit"></i>
                     </button>
-                    <button class="btn-outline btn-sm btn-danger" onclick="deleteStudent('${student.id}', '${fullName}')">
-                        <i class="fas fa-trash"></i>
-                    </button>
+                    ${isInactive
+                        ? `<button class="btn-outline btn-sm" onclick="reactivateStudent('${student.id}')" title="Reactivate account">
+                                <i class="fas fa-user-check"></i>
+                            </button>`
+                        : `<button class="btn-outline btn-sm btn-danger" onclick="deleteStudent('${student.id}')" title="Deactivate account">
+                                <i class="fas fa-user-slash"></i>
+                            </button>`}
                 </td>
             </tr>
         `;
@@ -598,6 +584,8 @@ async function loadTeachers() {
         // Get filters
         const classFilter = document.getElementById('filterTeacherClass').value;
         const searchQuery = document.getElementById('searchTeachers').value.toLowerCase();
+        const statusFilterEl = document.getElementById('filterTeacherStatus');
+        const statusFilter = statusFilterEl ? statusFilterEl.value : 'active';
         
         // Query teachers
         let query = db.collection('teachers');
@@ -632,6 +620,13 @@ async function loadTeachers() {
                 (teacher.qualification && teacher.qualification.toLowerCase().includes(searchQuery)) ||
                 (teacher.subjects && teacher.subjects.toLowerCase().includes(searchQuery))
             );
+        }
+        
+        // Apply status filter (soft-deactivation)
+        if (statusFilter === 'active') {
+            teachers = teachers.filter(teacher => teacher.isActive !== false);
+        } else if (statusFilter === 'inactive') {
+            teachers = teachers.filter(teacher => teacher.isActive === false);
         }
         
         // Update counts
@@ -698,26 +693,35 @@ function renderTeachersTable() {
         const displaySubjects = subjects.length > 30 ? 
             subjects.substring(0, 30) + '...' : subjects;
         
+        const isInactive = teacher.isActive === false;
+        
         tableHTML += `
-            <tr>
-                <td><strong>${teacherId}</strong></td>
-                <td>${fullName}</td>
-                <td>${gender}</td>
-                <td>${qualification}</td>
-                <td title="${subjects}">${displaySubjects}</td>
-                <td title="${assignedClasses}">${displayClasses}</td>
-                <td>${email}</td>
+            <tr class="${isInactive ? 'row-inactive' : ''}">
+                <td><strong>${AppUtils.sanitizeInput(teacherId)}</strong></td>
+                <td>
+                    ${AppUtils.sanitizeInput(fullName)}
+                    ${isInactive ? '<span class="badge status-inactive">Inactive</span>' : ''}
+                </td>
+                <td>${AppUtils.sanitizeInput(gender)}</td>
+                <td>${AppUtils.sanitizeInput(qualification)}</td>
+                <td title="${AppUtils.sanitizeInput(subjects)}">${AppUtils.sanitizeInput(displaySubjects)}</td>
+                <td title="${AppUtils.sanitizeInput(assignedClasses)}">${AppUtils.sanitizeInput(displayClasses)}</td>
+                <td>${AppUtils.sanitizeInput(email)}</td>
                 <td>${dateAdded}</td>
                 <td>
-                    <button class="btn-outline btn-sm" onclick="viewTeacher('${teacher.id}')">
+                    <button class="btn-outline btn-sm" onclick="editTeacher('${teacher.id}')" title="View / Edit">
                         <i class="fas fa-eye"></i>
                     </button>
                     <button class="btn-outline btn-sm" onclick="editTeacher('${teacher.id}')">
                         <i class="fas fa-edit"></i>
                     </button>
-                    <button class="btn-outline btn-sm btn-danger" onclick="deleteTeacher('${teacher.id}', '${fullName}')">
-                        <i class="fas fa-trash"></i>
-                    </button>
+                    ${isInactive
+                        ? `<button class="btn-outline btn-sm" onclick="reactivateTeacher('${teacher.id}')" title="Reactivate account">
+                                <i class="fas fa-user-check"></i>
+                            </button>`
+                        : `<button class="btn-outline btn-sm btn-danger" onclick="deleteTeacher('${teacher.id}')" title="Deactivate account">
+                                <i class="fas fa-user-slash"></i>
+                            </button>`}
                 </td>
             </tr>
         `;
@@ -808,15 +812,7 @@ function changeTeacherPage(page) {
 // TEACHER CREATION (NEW MODAL) - UPDATED WITH QUALIFICATION AND SUBJECTS
 // ============================================
 
-function showCreateTeacherModal() {
-    console.log('Opening create teacher modal');
-    
-    // Reset form
-    const form = document.getElementById('createTeacherForm');
-    if (form) {
-        form.reset();
-    }
-    
+function populateTeacherFormSelects() {
     // Populate qualification dropdown
     const qualificationSelect = document.getElementById('teacherQualification');
     if (qualificationSelect) {
@@ -843,6 +839,33 @@ function showCreateTeacherModal() {
             classSelect.innerHTML += `<option value="${level.value}">${level.label}</option>`;
         });
     }
+}
+
+function showCreateTeacherModal() {
+    console.log('Opening create teacher modal');
+    
+    editingTeacherId = null;
+    
+    // Reset form
+    const form = document.getElementById('createTeacherForm');
+    if (form) {
+        form.reset();
+    }
+    
+    const modalTitle = document.querySelector('#createTeacherModal .modal-header h2');
+    if (modalTitle) modalTitle.textContent = 'Add New Teacher';
+    
+    // Password required when creating a new teacher
+    const passField = document.getElementById('teacherPassword');
+    if (passField) {
+        passField.required = true;
+        passField.placeholder = 'Password for login';
+    }
+    const passLabel = document.querySelector('#createTeacherModal label[for="teacherPassword"]');
+    if (passLabel) passLabel.textContent = 'Password *';
+    document.getElementById('teacherEmail').readOnly = false;
+    
+    populateTeacherFormSelects();
     
     // Show modal
     document.getElementById('createTeacherModal').style.display = 'flex';
@@ -854,6 +877,63 @@ function showCreateTeacherModal() {
             firstNameField.focus();
         }
     }, 50);
+}
+
+async function editTeacher(teacherId) {
+    let teacher = teachers.find(t => t && t.id === teacherId);
+    try {
+        if (!teacher) {
+            const doc = await db.collection('teachers').doc(teacherId).get();
+            if (doc.exists) teacher = { id: doc.id, ...doc.data() };
+        }
+    } catch (error) {
+        console.error('Error fetching teacher:', error);
+    }
+    
+    if (!teacher) {
+        showMessage('Teacher not found.', 'error');
+        return;
+    }
+    
+    editingTeacherId = teacherId;
+    document.getElementById('createTeacherForm').reset();
+    populateTeacherFormSelects();
+    
+    const modalTitle = document.querySelector('#createTeacherModal .modal-header h2');
+    if (modalTitle) modalTitle.textContent = 'Edit Teacher';
+    
+    // Password optional when editing
+    const passField = document.getElementById('teacherPassword');
+    if (passField) {
+        passField.required = false;
+        passField.placeholder = 'Leave blank to keep current password';
+        passField.value = '';
+    }
+    const passLabel = document.querySelector('#createTeacherModal label[for="teacherPassword"]');
+    if (passLabel) passLabel.textContent = 'New Password (leave blank to keep current)';
+    
+    // Email must stay in sync with the auth account, so it is read-only when editing
+    document.getElementById('teacherEmail').readOnly = true;
+    
+    const fullNameValue = String(teacher.fullName || `${teacher.firstName || ''} ${teacher.lastName || ''}`).trim();
+    const nameParts = fullNameValue.split(' ');
+    const firstNameValue = teacher.firstName || nameParts[0] || '';
+    const lastNameValue = teacher.lastName || nameParts.slice(1).join(' ') || '';
+    
+    document.getElementById('teacherFirstName').value = firstNameValue;
+    document.getElementById('teacherLastName').value = lastNameValue;
+    document.getElementById('teacherGender').value = teacher.gender || '';
+    if (teacher.qualification) document.getElementById('teacherQualification').value = teacher.qualification;
+    if (teacher.subjects) document.getElementById('teacherSubjects').value = teacher.subjects;
+    if (teacher.assignedClasses && teacher.assignedClasses.length) {
+        document.getElementById('teacherAssignedClasses').value = teacher.assignedClasses[0];
+    }
+    document.getElementById('teacherEmail').value = teacher.email || '';
+    document.getElementById('teacherPhone').value = teacher.phone || '';
+    document.getElementById('teacherAddress').value = teacher.address || '';
+    
+    // Show modal
+    document.getElementById('createTeacherModal').style.display = 'flex';
 }
 
 async function saveNewTeacher() {
@@ -885,18 +965,62 @@ async function saveNewTeacher() {
         console.log('- Qualification:', qualification);
         console.log('- Subjects:', subjects);
         
-        // Check if all required fields are filled
-        if (!firstName || !lastName || !gender || !assignedClass || !email || !password || !phone || !qualification || !subjects) {
+        // Check if all required fields are filled (password not required when editing)
+        if (!firstName || !lastName || !gender || !assignedClass || !email || !phone || !qualification || !subjects || (!editingTeacherId && !password)) {
             console.log('ERROR: Missing required fields');
             document.getElementById('loadingOverlay').style.display = 'none';
             showMessage('Please fill in all required fields (*).', 'error');
             return;
         }
         
-        // Check password length
-        if (password.length < 6) {
+        // Check password length (only when a password is provided)
+        if (password && password.length < 6) {
             document.getElementById('loadingOverlay').style.display = 'none';
             showMessage('Password must be at least 6 characters.', 'error');
+            return;
+        }
+        
+        // EDIT MODE: update existing teacher record (no auth creation)
+        if (editingTeacherId) {
+            const fullName = firstName + ' ' + lastName;
+            const address = document.getElementById('teacherAddress') ? document.getElementById('teacherAddress').value.trim() : '';
+            
+            await db.collection('teachers').doc(editingTeacherId).update({
+                firstName: firstName,
+                lastName: lastName,
+                fullName: fullName,
+                gender: gender,
+                assignedClasses: [assignedClass],
+                qualification: qualification,
+                subjects: subjects,
+                phone: phone,
+                address: address,
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+            
+            // Keep the users record in sync where it exists
+            try {
+                await db.collection('users').doc(editingTeacherId).update({
+                    name: fullName,
+                    phone: phone,
+                    gender: gender,
+                    assignedClasses: [assignedClass]
+                });
+            } catch (error) {
+                console.warn('Could not sync users record:', error.message);
+            }
+            
+            // Optional password change via reset email (client SDK cannot
+            // update another user's password directly)
+            if (password && email) {
+                await auth.sendPasswordResetEmail(email);
+            }
+            
+            document.getElementById('loadingOverlay').style.display = 'none';
+            document.getElementById('createTeacherModal').style.display = 'none';
+            editingTeacherId = null;
+            showMessage(`Teacher ${fullName} updated successfully.`, 'success');
+            loadTeachers();
             return;
         }
         
@@ -926,7 +1050,8 @@ async function saveNewTeacher() {
             teacherId: teacherId,
             createdAt: firebase.firestore.FieldValue.serverTimestamp(),
             createdBy: currentUser.uid,
-            isActive: true
+            isActive: true,
+            passwordSet: true
         };
         
         // Save to teachers collection
@@ -938,32 +1063,26 @@ async function saveNewTeacher() {
             role: 'teacher',
             name: fullName,
             phone: phone,
+            gender: gender,
+            assignedClasses: [assignedClass],
             createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-            createdBy: currentUser.uid
+            createdBy: currentUser.uid,
+            passwordSet: true
         });
         
-        // IMPORTANT: We don't need to sign out and sign back in!
-        // The admin is already signed in, and creating a new user doesn't affect that.
-        // We'll stay logged in as admin.
-        
+        // Note: createUserWithEmailAndPassword replaces the current session
+        // with the newly created teacher, so return to the login page. The
+        // admin signs back in and gives the teacher their password.
+
         // Hide loading
         document.getElementById('loadingOverlay').style.display = 'none';
-        
+
         // Close modal
         document.getElementById('createTeacherModal').style.display = 'none';
-        
-        // Show success message
-        showMessage('Teacher ' + fullName + ' created successfully!', 'success');
-        
-        // Refresh data
-        await loadTeachers();
-        await loadStatistics();
-        
-        // Refresh announcement count
-        await countAdminAnnouncements();
-        
-        console.log('=== TEACHER CREATED SUCCESSFULLY ===');
-        
+
+        await sendCreationResetEmail(email);
+        await finalizeUserCreation(`Teacher ${fullName} created successfully! Please sign in again to continue.`);
+
     } catch (error) {
         // Hide loading
         document.getElementById('loadingOverlay').style.display = 'none';
@@ -1075,14 +1194,18 @@ async function createNewUser() {
             await db.collection('students').doc(user.uid).set({
                 firstName: name.split(' ')[0] || '',
                 lastName: name.split(' ').slice(1).join(' ') || '',
+                fullName: name || '',
                 email: email,
                 gender: additionalData.gender,
                 dateOfBirth: additionalData.dateOfBirth,
                 class: additionalData.class,
                 parentPhone: phone || '',
+                address: '',
                 studentId: `STU${Date.now().toString().substr(-6)}`,
                 createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-                password: password
+                createdBy: currentUser.uid,
+                isActive: true,
+                passwordSet: true
             });
             
         } else if (role === 'teacher') {
@@ -1090,14 +1213,20 @@ async function createNewUser() {
             userData.assignedClasses = additionalData.assignedClasses;
             
             await db.collection('teachers').doc(user.uid).set({
+                firstName: name.split(' ')[0] || '',
+                lastName: name.split(' ').slice(1).join(' ') || '',
+                fullName: name || '',
                 name: name || '',
                 email: email,
                 gender: additionalData.gender || '',
                 assignedClasses: additionalData.assignedClasses,
                 phone: phone || '',
+                qualification: '',
+                subjects: '',
                 teacherId: `TCH${Date.now().toString().substr(-6)}`,
                 createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-                password: password
+                isActive: true,
+                passwordSet: true
             });
         } else if (role === 'admin') {
             userData.isSuperAdmin = false;
@@ -1106,22 +1235,15 @@ async function createNewUser() {
         // Save user data to Firestore
         await db.collection('users').doc(user.uid).set(userData);
         
-        // We don't need to sign out and sign back in
-        // Firebase automatically handles multiple users
+        // Note: createUserWithEmailAndPassword replaces the current session
+        // with the newly created user, so return to the login page. The admin
+        // signs back in and gives the new user their password.
         hideLoading();
         closeModal('createUserModal');
-        
-        showMessage(`User ${email} created successfully!`, 'success');
-        
-        // Reset form
-        document.getElementById('createUserForm').reset();
-        
-        // Reload data
-        await loadStatistics();
-        await loadStudents();
-        await loadTeachers();
-        await loadEnrollmentTable();
-        
+
+        await sendCreationResetEmail(email);
+        await finalizeUserCreation(`User ${email} created successfully! Please sign in again to continue.`);
+
     } catch (error) {
         hideLoading();
         console.error('Error creating user:', error);
@@ -1146,8 +1268,23 @@ async function createNewUser() {
 // ============================================
 
 function showAddStudentModal() {
+    editingStudentId = null;
     // Reset form
     document.getElementById('addStudentForm').reset();
+    
+    const modalTitle = document.querySelector('#addStudentModal .modal-header h2');
+    if (modalTitle) modalTitle.textContent = 'Add New Student';
+    
+    // Password required when creating a new student
+    const passField = document.getElementById('studentPassword');
+    if (passField) {
+        passField.required = true;
+        passField.placeholder = 'Password for login';
+    }
+    const passLabel = document.querySelector('#addStudentModal label[for="studentPassword"]');
+    if (passLabel) passLabel.textContent = 'Password *';
+    document.getElementById('studentEmail').readOnly = false;
+    document.getElementById('studentEmail').required = false;
     
     // Set default date (10 years ago for typical student)
     const today = new Date();
@@ -1162,6 +1299,69 @@ function showAddStudentModal() {
             classSelect.innerHTML += `<option value="${level.value}">${level.label}</option>`;
         });
     }
+    
+    // Show modal
+    document.getElementById('addStudentModal').style.display = 'flex';
+}
+
+async function editStudent(studentId) {
+    let student = students.find(s => s && s.id === studentId);
+    try {
+        if (!student) {
+            const doc = await db.collection('students').doc(studentId).get();
+            if (doc.exists) student = { id: doc.id, ...doc.data() };
+        }
+    } catch (error) {
+        console.error('Error fetching student:', error);
+    }
+    
+    if (!student) {
+        showMessage('Student not found.', 'error');
+        return;
+    }
+    
+    editingStudentId = studentId;
+    document.getElementById('addStudentForm').reset();
+    
+    const modalTitle = document.querySelector('#addStudentModal .modal-header h2');
+    if (modalTitle) modalTitle.textContent = 'Edit Student';
+    
+    // Password optional when editing
+    const passField = document.getElementById('studentPassword');
+    if (passField) {
+        passField.required = false;
+        passField.placeholder = 'Leave blank to keep current password';
+        passField.value = '';
+    }
+    const passLabel = document.querySelector('#addStudentModal label[for="studentPassword"]');
+    if (passLabel) passLabel.textContent = 'New Password (leave blank to keep current)';
+    
+    // Email must stay in sync with the auth account, so it is read-only when editing
+    document.getElementById('studentEmail').readOnly = true;
+    document.getElementById('studentEmail').required = false;
+    
+    // Populate class dropdown with new structure, then select the student's class
+    const classSelect = document.getElementById('newStudentClass');
+    if (classSelect) {
+        classSelect.innerHTML = '<option value="">Select Class *</option>';
+        classLevels.forEach(level => {
+            classSelect.innerHTML += `<option value="${level.value}">${level.label}</option>`;
+        });
+        classSelect.value = student.class || '';
+    }
+    
+    const fullNameValue = String(student.fullName || `${student.firstName || ''} ${student.lastName || ''}`).trim();
+    const nameParts = fullNameValue.split(' ');
+    const firstNameValue = student.firstName || nameParts[0] || '';
+    const lastNameValue = student.lastName || nameParts.slice(1).join(' ') || '';
+    
+    document.getElementById('studentFirstName').value = firstNameValue;
+    document.getElementById('studentLastName').value = lastNameValue;
+    document.getElementById('newStudentGender').value = student.gender || '';
+    if (student.dateOfBirth) document.getElementById('newStudentDOB').value = student.dateOfBirth;
+    document.getElementById('studentEmail').value = student.email || '';
+    document.getElementById('studentParentPhone').value = student.parentPhone || '';
+    document.getElementById('studentAddress').value = student.address || '';
     
     // Show modal
     document.getElementById('addStudentModal').style.display = 'flex';
@@ -1182,9 +1382,57 @@ async function saveNewStudent() {
         const address = document.getElementById('studentAddress').value.trim();
         
         // Validation
-        if (!firstName || !lastName || !gender || !dob || !studentClass || !password || !parentPhone) {
+        if (!firstName || !lastName || !gender || !dob || !studentClass || !parentPhone) {
             showMessage('Please fill in all required fields (*).', 'error');
             hideLoading();
+            return;
+        }
+        
+        // EDIT MODE: update existing student record (no auth creation)
+        if (editingStudentId) {
+            const fullName = `${firstName} ${lastName}`;
+            
+            if (password && password.length < 6) {
+                showMessage('New password must be at least 6 characters.', 'error');
+                hideLoading();
+                return;
+            }
+            
+            await db.collection('students').doc(editingStudentId).update({
+                firstName: firstName,
+                lastName: lastName,
+                fullName: fullName,
+                gender: gender,
+                dateOfBirth: dob,
+                class: studentClass,
+                parentPhone: parentPhone,
+                address: address || '',
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+            
+            // Keep the users record in sync where it exists
+            try {
+                await db.collection('users').doc(editingStudentId).update({
+                    name: fullName,
+                    gender: gender,
+                    class: studentClass,
+                    phone: parentPhone
+                });
+            } catch (error) {
+                console.warn('Could not sync users record:', error.message);
+            }
+            
+            // Optional password change via reset email (client SDK cannot
+            // update another user's password directly)
+            if (password && email) {
+                await auth.sendPasswordResetEmail(email);
+            }
+            
+            hideLoading();
+            closeModal('addStudentModal');
+            editingStudentId = null;
+            showMessage(`Student ${fullName} updated successfully.`, 'success');
+            loadStudents();
             return;
         }
         
@@ -1227,21 +1475,20 @@ async function saveNewStudent() {
             role: 'student',
             name: `${firstName} ${lastName}`,
             phone: parentPhone,
+            gender: gender,
+            class: studentClass,
             createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-            createdBy: currentUser.uid
+            createdBy: currentUser.uid,
+            passwordSet: true
         });
         
         // Student created successfully
         hideLoading();
         closeModal('addStudentModal');
-        
-        showMessage(`Student ${firstName} ${lastName} created successfully!`, 'success');
-        
-        // Reload data
-        await loadStatistics();
-        await loadStudents();
-        await loadEnrollmentTable();
-        
+
+        await sendCreationResetEmail(studentEmail);
+        await finalizeUserCreation(`Student ${firstName} ${lastName} created successfully! Please sign in again to continue.`);
+
     } catch (error) {
         hideLoading();
         console.error('Error saving student:', error);
@@ -1363,6 +1610,10 @@ function setupEventListeners() {
             loadStudents();
         }
     });
+    const studentStatusFilter = document.getElementById('filterStudentStatus');
+    if (studentStatusFilter) {
+        studentStatusFilter.addEventListener('change', loadStudents);
+    }
     
     // Teacher filters
     document.getElementById('filterTeacherClass').addEventListener('change', loadTeachers);
@@ -1371,6 +1622,10 @@ function setupEventListeners() {
             loadTeachers();
         }
     });
+    const teacherStatusFilter = document.getElementById('filterTeacherStatus');
+    if (teacherStatusFilter) {
+        teacherStatusFilter.addEventListener('change', loadTeachers);
+    }
     
     // Close modal when clicking outside
     window.addEventListener('click', function(e) {
@@ -1410,42 +1665,112 @@ function hideLoading() {
     document.getElementById('loadingOverlay').style.display = 'none';
 }
 
-// Store admin credentials temporarily (for user creation)
-function storeAdminCredentials(email, password) {
-    localStorage.setItem('adminEmail', email);
-    sessionStorage.setItem('adminPassword', password); // Session only
-    console.log('Admin credentials stored temporarily');
+// Best-effort password reset email so new users can choose their own password.
+async function sendCreationResetEmail(email) {
+    try {
+        if (email && email.includes('@') && !email.toLowerCase().endsWith('@yawacademy.edu.gh')) {
+            await auth.sendPasswordResetEmail(email);
+        }
+    } catch (error) {
+        console.warn('Could not send password reset email:', error.message);
+    }
+}
+
+// The Firebase client SDK replaces the current session with the newly created
+// user when an account is created, so return to the login page and let the
+// admin sign back in.
+async function finalizeUserCreation(message) {
+    try {
+        await auth.signOut();
+    } catch (error) {
+        console.warn('Sign out after account creation failed:', error.message);
+    }
+    try {
+        sessionStorage.setItem('loginFlash', message);
+    } catch (error) { /* ignore */ }
+    window.location.href = 'login.html';
 }
 
 function viewStudent(studentId) {
-    showMessage(`View student ${studentId} - Feature coming soon.`, 'info');
-}
-
-function editStudent(studentId) {
-    showMessage(`Edit student ${studentId} - Feature coming soon.`, 'info');
-}
-
-function deleteStudent(studentId, studentName) {
-    if (confirm(`Are you sure you want to delete ${studentName}? This action cannot be undone.`)) {
-        showMessage(`Delete student ${studentId} - Feature coming now will be implemented.`, 'info');
-    }
+    editStudent(studentId);
 }
 
 function viewTeacher(teacherId) {
-    showMessage(`View teacher ${teacherId} - Feature coming soon.`, 'info');
+    editTeacher(teacherId);
 }
 
-function editTeacher(teacherId) {
-    showMessage(`Edit teacher ${teacherId} - Feature coming soon.`, 'info');
-}
-
-function deleteTeacher(teacherId, teacherName) {
-    if (confirm(`Are you sure you want to delete ${teacherName}? This action cannot be undone.`)) {
-        // In real implementation, you would:
-        // 1. Set isActive to false instead of deleting
-        // 2. Remove from authentication
-        showMessage(`Delete teacher ${teacherId} - Feature coming soon.`, 'info');
+// Soft deactivation: keep all records and result history, block login.
+async function deleteStudent(studentId) {
+    const student = students.find(s => s && s.id === studentId);
+    const studentName = student ? (student.fullName || `${student.firstName || ''} ${student.lastName || ''}`.trim() || studentId) : studentId;
+    const ok = await AppUtils.confirm(
+        `${studentName} will no longer be able to log in, but all academic records and results will be kept.`,
+        'Deactivate student',
+        'Deactivate'
+    );
+    if (!ok) return;
+    try {
+        await db.collection('students').doc(studentId).update({
+            isActive: false,
+            deactivatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        showMessage(`Student ${AppUtils.sanitizeInput(studentName)} deactivated.`, 'success');
+    } catch (error) {
+        console.error('Error deactivating student:', error);
+        showMessage('Error deactivating student: ' + error.message, 'error');
     }
+    loadStudents();
+}
+
+async function reactivateStudent(studentId) {
+    try {
+        await db.collection('students').doc(studentId).update({
+            isActive: true,
+            deactivatedAt: firebase.firestore.FieldValue.delete()
+        });
+        showMessage('Student account reactivated.', 'success');
+    } catch (error) {
+        console.error('Error reactivating student:', error);
+        showMessage('Error reactivating student: ' + error.message, 'error');
+    }
+    loadStudents();
+}
+
+// Soft deactivation: keep all records and result history, block login.
+async function deleteTeacher(teacherId) {
+    const teacher = teachers.find(t => t && t.id === teacherId);
+    const teacherName = teacher ? (teacher.fullName || `${teacher.firstName || ''} ${teacher.lastName || ''}`.trim() || teacherId) : teacherId;
+    const ok = await AppUtils.confirm(
+        `${teacherName} will no longer be able to log in, but all academic records and results will be kept.`,
+        'Deactivate teacher',
+        'Deactivate'
+    );
+    if (!ok) return;
+    try {
+        await db.collection('teachers').doc(teacherId).update({
+            isActive: false,
+            deactivatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        showMessage(`Teacher ${AppUtils.sanitizeInput(teacherName)} deactivated.`, 'success');
+    } catch (error) {
+        console.error('Error deactivating teacher:', error);
+        showMessage('Error deactivating teacher: ' + error.message, 'error');
+    }
+    loadTeachers();
+}
+
+async function reactivateTeacher(teacherId) {
+    try {
+        await db.collection('teachers').doc(teacherId).update({
+            isActive: true,
+            deactivatedAt: firebase.firestore.FieldValue.delete()
+        });
+        showMessage('Teacher account reactivated.', 'success');
+    } catch (error) {
+        console.error('Error reactivating teacher:', error);
+        showMessage('Error reactivating teacher: ' + error.message, 'error');
+    }
+    loadTeachers();
 }
 
 function generateReport() {
@@ -1472,15 +1797,13 @@ window.changeTeacherPage = changeTeacherPage;
 window.viewStudent = viewStudent;
 window.editStudent = editStudent;
 window.deleteStudent = deleteStudent;
+window.reactivateStudent = reactivateStudent;
 window.viewTeacher = viewTeacher;
 window.editTeacher = editTeacher;
 window.deleteTeacher = deleteTeacher;
+window.reactivateTeacher = reactivateTeacher;
 window.generateReport = generateReport;
 window.refreshEnrollmentTable = refreshEnrollmentTable;
-
-// NEW: Export promotion functions
-window.getClassDisplayName = getClassDisplayName;
-window.getNextClass = getNextClass;
 
 // NEW: Export announcement function
 window.countAdminAnnouncements = countAdminAnnouncements;

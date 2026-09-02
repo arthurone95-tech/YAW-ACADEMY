@@ -11,52 +11,7 @@ let classStudentsList = [];
 let currentResultsData = null;
 let academicYears = [];
 
-// NEW: Class levels structure
-const classLevels = [
-    { value: 'creche', label: 'Crèche' },
-    { value: 'nursery1', label: 'Nursery 1' },
-    { value: 'nursery2', label: 'Nursery 2' },
-    { value: 'kg1', label: 'Kindergarten 1' },
-    { value: 'kg2', label: 'Kindergarten 2' },
-    { value: 'basic1', label: 'Basic 1' },
-    { value: 'basic2', label: 'Basic 2' },
-    { value: 'basic3', label: 'Basic 3' },
-    { value: 'basic4', label: 'Basic 4' },
-    { value: 'basic5', label: 'Basic 5' },
-    { value: 'basic6', label: 'Basic 6' },
-    { value: 'jhs1', label: 'JHS 1' },
-    { value: 'jhs2', label: 'JHS 2' },
-    { value: 'jhs3', label: 'JHS 3' }
-];
-
-// NEW: Promotion flow mapping
-const promotionFlow = {
-    'creche': 'nursery1',
-    'nursery1': 'nursery2',
-    'nursery2': 'kg1',
-    'kg1': 'kg2',
-    'kg2': 'basic1',
-    'basic1': 'basic2',
-    'basic2': 'basic3',
-    'basic3': 'basic4',
-    'basic4': 'basic5',
-    'basic5': 'basic6',
-    'basic6': 'jhs1',
-    'jhs1': 'jhs2',
-    'jhs2': 'jhs3',
-    'jhs3': 'graduated'
-};
-
-// NEW: Get display name for class
-function getClassDisplayName(classValue) {
-    const classObj = classLevels.find(c => c.value === classValue);
-    return classObj ? classObj.label : classValue.toUpperCase();
-}
-
-// NEW: Get next class for promotion
-function getNextClass(currentClass) {
-    return promotionFlow[currentClass] || null;
-}
+// Class levels, promotion flow and class helpers now come from js/school-data.js
 
 // Initialize enter results page
 async function initializeEnterResultsPage() {
@@ -168,6 +123,9 @@ async function loadStudentsForClass(className) {
                 id: doc.id,
                 ...doc.data()
             };
+            
+            // Skip deactivated students in the entry roster
+            if (student.isActive === false) return;
             
             classStudentsList.push(student);
             
@@ -502,178 +460,7 @@ function generateSubjectsForm(className, existingResults = null) {
     container.innerHTML = subjectsHTML;
 }
 
-// Get subjects for class level
-function getSubjectsForClass(className) {
-    // Define subjects for each class level
-    const subjectsByClass = {
-        'creche': [
-            'LANGUAGE DEVELOPMENT',
-            'Listening',
-            'Speaking',
-            'Reading',
-            'PHYSICAL DEVELOPMENT',
-            'Gross Motor',
-            'Fine Motor',
-            'COGNITIVE DEVELOPMENT',
-            'Numbers',
-            'Shapes',
-            'SOCIAL-EMOTIONAL DEVELOPMENT',
-            'Self-Help',
-            'Interaction'
-        ],
-        'nursery1': [
-            'Language Arts',
-            'Numeracy',
-            'Creative Arts',
-            'Physical Development',
-            'Environmental Studies',
-            'Social Skills',
-            'Music & Movement'
-        ],
-        'nursery2': [
-            'Language Arts',
-            'Numeracy',
-            'Creative Arts',
-            'Physical Development',
-            'Environmental Studies',
-            'Social Skills',
-            'Music & Movement'
-        ],
-        'kg1': [
-            'English Language',
-            'Mathematics',
-            'Science',
-            'Creative Arts',
-            'Our World Our People',
-            'Physical Education',
-            'Ghanaian Language'
-        ],
-        'kg2': [
-            'English Language',
-            'Mathematics',
-            'Science',
-            'Creative Arts',
-            'Our World Our People',
-            'Physical Education',
-            'Ghanaian Language',
-            'Religious & Moral Education'
-        ],
-        'basic1': [
-            'English Language',
-            'Mathematics',
-            'Science',
-            'Social Studies',
-            'Ghanaian Language',
-            'Religious & Moral Education',
-            'Creative Arts',
-            'Physical Education'
-        ],
-        'basic2': [
-            'English Language',
-            'Mathematics',
-            'Science',
-            'Social Studies',
-            'Ghanaian Language',
-            'Religious & Moral Education',
-            'Creative Arts',
-            'Physical Education'
-        ],
-        'basic3': [
-            'English Language',
-            'Mathematics',
-            'Science',
-            'Social Studies',
-            'Ghanaian Language',
-            'Religious & Moral Education',
-            'Creative Arts',
-            'Physical Education'
-        ],
-        'basic4': [
-            'English Language',
-            'Mathematics',
-            'Science',
-            'Social Studies',
-            'Ghanaian Language',
-            'Religious & Moral Education',
-            'Creative Arts',
-            'Physical Education',
-            'French'
-        ],
-        'basic5': [
-            'English Language',
-            'Mathematics',
-            'Science',
-            'Social Studies',
-            'Ghanaian Language',
-            'Religious & Moral Education',
-            'Creative Arts',
-            'Physical Education',
-            'French',
-            'ICT'
-        ],
-        'basic6': [
-            'English Language',
-            'Mathematics',
-            'Science',
-            'Social Studies',
-            'Ghanaian Language',
-            'Religious & Moral Education',
-            'Creative Arts',
-            'Physical Education',
-            'French',
-            'ICT'
-        ],
-        'jhs1': [
-            'English Language',
-            'Mathematics',
-            'Integrated Science',
-            'Social Studies',
-            'Ghanaian Language',
-            'Religious & Moral Education',
-            'ICT',
-            'Career Technology',
-            'French',
-            'Creative Arts'
-        ],
-        'jhs2': [
-            'English Language',
-            'Mathematics',
-            'Integrated Science',
-            'Social Studies',
-            'Ghanaian Language',
-            'Religious & Moral Education',
-            'ICT',
-            'Career Technology',
-            'French',
-            'Creative Arts'
-        ],
-        'jhs3': [
-            'English Language',
-            'Mathematics',
-            'Integrated Science',
-            'Social Studies',
-            'Ghanaian Language',
-            'Religious & Moral Education',
-            'ICT',
-            'Career Technology',
-            'French',
-            'Creative Arts'
-        ]
-    };
-    
-    return subjectsByClass[className] || ['General Subjects'];
-}
-
-// Check if a subject string is a heading (all caps)
-function isHeading(subject) {
-    return subject === subject.toUpperCase();
-}
-
-// Convert display name to database name
-function displayNameToDbName(displayName) {
-    // Convert display name to lowercase and remove spaces
-    return displayName.toLowerCase().replace(/\s+/g, '');
-}
+// Subject lists and heading helpers now come from js/school-data.js
 
 // Pre-fill existing results
 function prefillExistingResults(existingResults) {
@@ -913,6 +700,57 @@ async function saveStudentResults() {
     }
 }
 
+// Calculate subject and overall class positions before saving.
+// Positions are computed against all results for the same class, academic
+// year and term, using standard competition ranking (equal scores share the
+// same position). Position failures never block the save itself.
+async function calculateSubjectPositions(currentData) {
+    try {
+        const className = currentData.studentClass;
+        const academicYear = currentData.academicYear;
+        const term = currentData.term;
+
+        if (!className || !academicYear || !term) return currentData;
+
+        const snapshot = await db.collection('results')
+            .where('studentClass', '==', className)
+            .where('academicYear', '==', academicYear)
+            .where('term', '==', term)
+            .get();
+
+        const entries = [];
+        snapshot.forEach(doc => {
+            const data = doc.data();
+            if (currentData.existingResultId && doc.id === currentData.existingResultId) return;
+            if (data.studentId === currentData.studentId) return;
+            entries.push({
+                studentId: data.studentId,
+                studentName: data.studentName,
+                subjects: data.subjects || []
+            });
+        });
+
+        entries.push({
+            studentId: currentData.studentId,
+            studentName: currentData.studentName,
+            subjects: currentData.subjects || []
+        });
+
+        computeClassPositions(entries);
+
+        const currentEntry = entries.find(e => e.studentId === currentData.studentId);
+        if (currentEntry) {
+            currentData.positionInClass = currentEntry.positionInClass;
+            currentData.positionDisplay = currentEntry.positionDisplay;
+        }
+
+        return currentData;
+    } catch (error) {
+        console.warn('Could not calculate positions:', error.message);
+        return currentData;
+    }
+}
+
 // Final save with promotion logic
 async function finalSaveResults() {
     try {
@@ -1021,7 +859,7 @@ async function loadRecentResults() {
             tableHTML += `
                 <tr>
                     <td>${date}</td>
-                    <td>${result.studentName}</td>
+                    <td>${AppUtils.sanitizeInput(result.studentName)}</td>
                     <td><span class="badge">${getClassDisplayName(result.studentClass)}</span></td>
                     <td>${result.term}</td>
                     <td>
@@ -1341,17 +1179,6 @@ function calculateSubjectTotal(index) {
     remarksInput.value = remarks;
 }
 
-// Get remarks for score
-function getRemarksForScore(score) {
-    if (score >= 80) return 'Excellent';
-    if (score >= 70) return 'Very Good';
-    if (score >= 60) return 'Good';
-    if (score >= 50) return 'Credit';
-    if (score >= 40) return 'Pass';
-    if (score >= 30) return 'Weak';
-    return 'Fail';
-}
-
 // Real-time validation status update
 function updateValidationStatus() {
     const statusElement = document.getElementById('validationStatus');
@@ -1446,4 +1273,3 @@ window.closeModal = closeModal;
 window.validateScore = validateScore;
 window.enforceMaxScore = enforceMaxScore;
 window.validateAndSave = validateAndSave;
-window.getClassDisplayName = getClassDisplayName; // NEW: Export for HTML use

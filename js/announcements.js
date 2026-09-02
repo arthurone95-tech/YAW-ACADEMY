@@ -32,7 +32,7 @@ async function createAnnouncement() {
     
     // Validate
     if (!title || !message) {
-        alert("Please fill in both title and message");
+        AppUtils.showToast('Missing information', 'Please fill in both title and message', 'warning');
         return;
     }
     
@@ -76,7 +76,7 @@ async function createAnnouncement() {
         await db.collection("announcements").add(announcementData);
         
         console.log("Announcement created successfully!");
-        alert("Announcement created successfully!");
+        AppUtils.showToast('Announcement created', 'Your announcement has been published.', 'success');
         
         // Close modal
         document.getElementById('createAnnouncementModal').style.display = 'none';
@@ -97,8 +97,7 @@ async function createAnnouncement() {
         // Note: Teacher and student counts will update when they reload their dashboards
         
     } catch (error) {
-        console.error("Error creating announcement:", error);
-        alert("Error: " + error.message);
+        AppUtils.handleError(error, 'Creating announcement');
     } finally {
         // Hide loading
         document.getElementById('loading').style.display = 'none';
@@ -106,13 +105,16 @@ async function createAnnouncement() {
 }
 
 async function deleteAnnouncement(announcementId) {
-    if (!confirm("Are you sure you want to delete this announcement?")) {
-        return;
-    }
+    const ok = await AppUtils.confirm(
+        'This will permanently remove the announcement. This cannot be undone.',
+        'Delete announcement',
+        'Delete'
+    );
+    if (!ok) return;
     
     try {
         await db.collection("announcements").doc(announcementId).delete();
-        alert("Announcement deleted!");
+        AppUtils.showToast('Announcement deleted', 'The announcement has been removed.', 'success');
         
         // Reload
         if (typeof loadAdminAnnouncements === 'function') {
@@ -125,8 +127,7 @@ async function deleteAnnouncement(announcementId) {
         }
         
     } catch (error) {
-        console.error("Error deleting:", error);
-        alert("Error deleting announcement");
+        AppUtils.handleError(error, 'Deleting announcement');
     }
 }
 
@@ -142,8 +143,11 @@ async function loadPublicAnnouncements() {
     try {
         container.innerHTML = '<div class="loading-announcements"><i class="fas fa-spinner fa-spin"></i><p>Loading announcements...</p></div>';
         
-        // Get ALL announcements first (for testing)
-        const snapshot = await db.collection("announcements").get();
+        // Fetch a bounded set of the most recent announcements, then filter for public ones
+        const snapshot = await db.collection("announcements")
+            .orderBy("createdAt", "desc")
+            .limit(50)
+            .get();
         console.log("Found announcements:", snapshot.size);
         
         if (snapshot.empty) {
@@ -182,14 +186,14 @@ async function loadPublicAnnouncements() {
             card.className = 'announcement-card';
             card.innerHTML = `
                 <div class="announcement-header">
-                    <h4>${ann.title}</h4>
-                    <span class="announcement-category">${ann.category}</span>
+                    <h4>${AppUtils.sanitizeInput(ann.title)}</h4>
+                    <span class="announcement-category">${AppUtils.sanitizeInput(ann.category)}</span>
                 </div>
                 <div class="announcement-body">
-                    <p>${ann.message}</p>
+                    <p>${AppUtils.sanitizeInput(ann.message)}</p>
                 </div>
                 <div class="announcement-footer">
-                    <span><i class="fas fa-user"></i> ${ann.author}</span>
+                    <span><i class="fas fa-user"></i> ${AppUtils.sanitizeInput(ann.author)}</span>
                     <span><i class="fas fa-calendar"></i> ${date}</span>
                 </div>
             `;
@@ -258,14 +262,14 @@ async function loadStudentAnnouncements() {
             card.className = 'announcement-card';
             card.innerHTML = `
                 <div class="announcement-header">
-                    <h4>${ann.title} ${audienceBadge}</h4>
-                    <span class="announcement-category">${ann.category}</span>
+                    <h4>${AppUtils.sanitizeInput(ann.title)} ${audienceBadge}</h4>
+                    <span class="announcement-category">${AppUtils.sanitizeInput(ann.category)}</span>
                 </div>
                 <div class="announcement-body">
-                    <p>${ann.message}</p>
+                    <p>${AppUtils.sanitizeInput(ann.message)}</p>
                 </div>
                 <div class="announcement-footer">
-                    <span><i class="fas fa-user"></i> ${ann.author}</span>
+                    <span><i class="fas fa-user"></i> ${AppUtils.sanitizeInput(ann.author)}</span>
                     <span><i class="fas fa-calendar"></i> ${date}</span>
                 </div>
             `;
@@ -339,14 +343,14 @@ async function loadTeacherAnnouncements() {
             card.className = 'announcement-card';
             card.innerHTML = `
                 <div class="announcement-header">
-                    <h4>${ann.title} ${audienceBadge}</h4>
-                    <span class="announcement-category">${ann.category}</span>
+                    <h4>${AppUtils.sanitizeInput(ann.title)} ${audienceBadge}</h4>
+                    <span class="announcement-category">${AppUtils.sanitizeInput(ann.category)}</span>
                 </div>
                 <div class="announcement-body">
-                    <p>${ann.message}</p>
+                    <p>${AppUtils.sanitizeInput(ann.message)}</p>
                 </div>
                 <div class="announcement-footer">
-                    <span><i class="fas fa-user"></i> ${ann.author}</span>
+                    <span><i class="fas fa-user"></i> ${AppUtils.sanitizeInput(ann.author)}</span>
                     <span><i class="fas fa-calendar"></i> ${date}</span>
                 </div>
             `;
@@ -408,17 +412,17 @@ async function loadAdminAnnouncements() {
             row.innerHTML = `
                 <td>${counter}</td>
                 <td>
-                    <strong>${data.title}</strong>
-                    <div class="text-small">${data.message.substring(0, 50)}${data.message.length > 50 ? '...' : ''}</div>
+                    <strong>${AppUtils.sanitizeInput(data.title)}</strong>
+                    <div class="text-small">${AppUtils.sanitizeInput(data.message.substring(0, 50))}${data.message.length > 50 ? '...' : ''}</div>
                 </td>
                 <td>
-                    <span class="badge badge-${audienceColor}">${data.audience.toUpperCase()}</span>
+                    <span class="badge badge-${audienceColor}">${AppUtils.sanitizeInput(data.audience.toUpperCase())}</span>
                 </td>
                 <td>
-                    <span class="badge badge-light">${data.category}</span>
+                    <span class="badge badge-light">${AppUtils.sanitizeInput(data.category)}</span>
                 </td>
                 <td>${date}</td>
-                <td>${data.author}</td>
+                <td>${AppUtils.sanitizeInput(data.author)}</td>
                 <td>
                     <button class="btn-action btn-danger" onclick="deleteAnnouncement('${id}')" title="Delete">
                         <i class="fas fa-trash"></i>

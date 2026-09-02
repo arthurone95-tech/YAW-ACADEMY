@@ -7,28 +7,7 @@ let currentStudent = null;
 let studentData = null;
 let assignedTeacherInfo = null;
 
-// NEW: Class display mapping
-const classDisplayMap = {
-    'creche': 'Crèche',
-    'nursery1': 'Nursery 1',
-    'nursery2': 'Nursery 2',
-    'kg1': 'Kindergarten 1',
-    'kg2': 'Kindergarten 2',
-    'basic1': 'Basic 1',
-    'basic2': 'Basic 2',
-    'basic3': 'Basic 3',
-    'basic4': 'Basic 4',
-    'basic5': 'Basic 5',
-    'basic6': 'Basic 6',
-    'jhs1': 'JHS 1',
-    'jhs2': 'JHS 2',
-    'jhs3': 'JHS 3'
-};
-
-// NEW: Get display name for class
-function getClassDisplayName(classValue) {
-    return classDisplayMap[classValue] || classValue.toUpperCase();
-}
+// Class display names and helpers now come from js/school-data.js
 
 // Initialize student dashboard
 async function initializeStudentDashboard() {
@@ -210,6 +189,10 @@ async function loadAssignedTeacherInfo() {
                 if (!teachersSnapshot2.empty) {
                     teachersSnapshot2.forEach(doc => {
                         assignedTeacherInfo = doc.data();
+                        if (assignedTeacherInfo.isActive === false) {
+                            updateTeacherInfoUI('Not assigned yet', 'N/A');
+                            return;
+                        }
                         updateTeacherInfoUI(
                             assignedTeacherInfo.fullName || assignedTeacherInfo.name || 'Not set',
                             assignedTeacherInfo.phone || assignedTeacherInfo.phoneNumber || 'N/A'
@@ -230,6 +213,12 @@ async function loadAssignedTeacherInfo() {
         // Get the first teacher (should be only one per class)
         teachersSnapshot.forEach(doc => {
             assignedTeacherInfo = doc.data();
+            
+            // Skip deactivated teachers
+            if (assignedTeacherInfo.isActive === false) {
+                updateTeacherInfoUI('Not assigned yet', 'N/A');
+                return;
+            }
             
             // Display teacher information on dashboard
             updateTeacherInfoUI(
@@ -278,27 +267,77 @@ function loadAndPrintResults() {
     showMessage('Opening results page...', 'info');
 }
 
-// Get and update student subjects (REMOVED - as per instructions)
-async function updateStudentSubjects() {
-    // This function is no longer needed as per instructions
-    // Subjects section has been removed from student dashboard
-    return;
-}
-
-// Load student results from database - SIMPLIFIED FOR COMING SOON
+// Load student results from database - shown on the dashboard
 async function loadStudentResults() {
-    // This function is kept for compatibility but shows coming soon message
-    showMessage('Results section is coming soon. Please check back later.', 'info');
-    
-    // If there's a results container, show coming soon message
     const container = document.getElementById('resultsContainer');
-    if (container) {
+    if (!container) return;
+    
+    if (!currentStudent) return;
+    
+    try {
+        container.innerHTML = `
+            <div class="loading-indicator" style="display:block; position:static;">
+                <i class="fas fa-spinner fa-spin"></i> Loading results...
+            </div>
+        `;
+        
+        const snapshot = await db.collection('results')
+            .where('studentId', '==', currentStudent.uid)
+            .orderBy('createdAt', 'desc')
+            .limit(10)
+            .get();
+        
+        if (snapshot.empty) {
+            container.innerHTML = `
+                <div class="placeholder-content">
+                    <i class="fas fa-chart-bar"></i>
+                    <h3>No results yet</h3>
+                    <p>Your results will appear here once your teachers publish them.</p>
+                </div>
+            `;
+            return;
+        }
+        
+        let resultsHTML = '<div class="results-summary-list">';
+        snapshot.forEach(doc => {
+            const result = doc.data();
+            
+            // Calculate average score
+            let avgScore = 0;
+            if (result.subjects && result.subjects.length > 0) {
+                const subjectTotal = result.subjects.reduce((sum, subject) => sum + (Number(subject.totalScore) || 0), 0);
+                avgScore = subjectTotal / result.subjects.length;
+            }
+            
+            const date = result.createdAt ? 
+                new Date(result.createdAt.seconds * 1000).toLocaleDateString() : '';
+            
+            const positionDisplay = result.positionDisplay ? ` | Position: ${AppUtils.sanitizeInput(result.positionDisplay)}` : '';
+            
+            resultsHTML += `
+                <div class="results-summary-card">
+                    <div class="results-summary-main">
+                        <h4>${AppUtils.sanitizeInput(result.term)} - ${AppUtils.sanitizeInput(result.academicYear || 'N/A')}</h4>
+                        <span class="badge">${AppUtils.sanitizeInput(getClassDisplayName(result.studentClass))}</span>
+                    </div>
+                    <div class="results-summary-info">
+                        <span class="stat-value">${avgScore.toFixed(1)}% Average</span>
+                        <span class="stat-label">${AppUtils.sanitizeInput(date)}</span>
+                        <span class="stat-label">${positionDisplay}</span>
+                    </div>
+                </div>
+            `;
+        });
+        resultsHTML += '</div>';
+        
+        container.innerHTML = resultsHTML;
+        
+    } catch (error) {
+        console.error('Error loading dashboard results:', error);
         container.innerHTML = `
             <div class="placeholder-content">
-                <i class="fas fa-tools" style="color: #FF9800; font-size: 48px;"></i>
-                <h2>Coming Soon</h2>
-                <p>The results section is currently being updated. Please check back later.</p>
-                <p>You will be able to view and download your academic results here.</p>
+                <i class="fas fa-exclamation-triangle"></i>
+                <p>Could not load your results right now.</p>
             </div>
         `;
     }
@@ -340,21 +379,9 @@ function showSection(sectionId) {
         navLink.classList.add('active');
     }
     
-    // If results section is shown, show coming soon message
+    // If results section is shown, load the student's recent results
     if (sectionId === 'results') {
-        const container = document.getElementById('resultsContainer');
-        if (container) {
-            setTimeout(() => {
-                container.innerHTML = `
-                    <div class="placeholder-content">
-                        <i class="fas fa-tools" style="color: #FF9800; font-size: 48px;"></i>
-                        <h2>Coming Soon</h2>
-                        <p>The results section is currently being updated. Please check back later.</p>
-                        <p>You will be able to view and download your academic results here.</p>
-                    </div>
-                `;
-            }, 100);
-        }
+        loadStudentResults();
     }
 }
 

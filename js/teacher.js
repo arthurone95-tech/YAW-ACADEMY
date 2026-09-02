@@ -157,12 +157,12 @@ async function loadAssignedClass(teacherData) {
             subjects: teacherData.subjects ? teacherData.subjects.split(', ') : []
         };
         
-        // Get actual student count for this class
+        // Get actual student count for this class (active students only)
         const studentsSnapshot = await db.collection('students')
             .where('class', '==', assignedClassId)
             .get();
         
-        currentAssignedClass.students = studentsSnapshot.size;
+        currentAssignedClass.students = studentsSnapshot.docs.filter(doc => doc.data().isActive !== false).length;
         
         // Update class info display
         const classInfoElement = document.getElementById('assignedClassInfo');
@@ -176,7 +176,7 @@ async function loadAssignedClass(teacherData) {
             if (teacherData.subjects) {
                 const subjectsList = document.createElement('div');
                 subjectsList.className = 'subjects-list';
-                subjectsList.innerHTML = `<strong>Subjects:</strong> ${teacherData.subjects}`;
+                subjectsList.innerHTML = `<strong>Subjects:</strong> ${AppUtils.sanitizeInput(teacherData.subjects)}`;
                 classInfoElement.appendChild(subjectsList);
             }
         }
@@ -240,10 +240,12 @@ async function loadClassStudentsForAssignedClass() {
         classStudents = [];
         snapshot.forEach(doc => {
             const studentData = doc.data();
-            classStudents.push({
-                id: doc.id,
-                ...studentData
-            });
+            if (studentData.isActive !== false) {
+                classStudents.push({
+                    id: doc.id,
+                    ...studentData
+                });
+            }
         });
         
         if (classStudentsCountElement) {
@@ -284,10 +286,12 @@ async function loadClassStudents() {
         classStudents = [];
         snapshot.forEach(doc => {
             const studentData = doc.data();
-            classStudents.push({
-                id: doc.id,
-                ...studentData
-            });
+            if (studentData.isActive !== false) {
+                classStudents.push({
+                    id: doc.id,
+                    ...studentData
+                });
+            }
         });
         
         if (classStudentsCountElement) {
@@ -309,7 +313,7 @@ function renderClassStudents() {
     if (classStudents.length === 0) {
         table.innerHTML = `
             <tr>
-                <td colspan="5" class="text-center">
+                <td colspan="6" class="text-center">
                     <i class="fas fa-user-graduate"></i>
                     <p>No students found in your assigned class.</p>
                 </td>
@@ -328,10 +332,15 @@ function renderClassStudents() {
         tableHTML += `
             <tr>
                 <td>${index + 1}</td>
-                <td><strong>${fullName || 'Unnamed Student'}</strong></td>
-                <td>${gender}</td>
-                <td>${parentPhone}</td>
-                <td>${dob}</td>
+                <td><strong>${AppUtils.sanitizeInput(fullName || 'Unnamed Student')}</strong></td>
+                <td>${AppUtils.sanitizeInput(gender)}</td>
+                <td>${AppUtils.sanitizeInput(parentPhone)}</td>
+                <td>${AppUtils.sanitizeInput(dob)}</td>
+                <td>
+                    <button class="btn-outline btn-sm" onclick="viewStudent('${student.id}')">
+                        <i class="fas fa-user"></i> Profile
+                    </button>
+                </td>
             </tr>
         `;
     });
@@ -348,6 +357,13 @@ function setupTeacherEventListeners() {
             const section = this.getAttribute('data-section');
             showSection(section);
         });
+    });
+    
+    // Close modal when clicking outside
+    window.addEventListener('click', function(e) {
+        if (e.target.classList.contains('modal')) {
+            e.target.style.display = 'none';
+        }
     });
 }
 
@@ -389,7 +405,49 @@ function viewClass(classId) {
 }
 
 function viewStudent(studentId) {
-    showMessage(`Student details feature coming soon.`, 'info');
+    const student = classStudents.find(s => s && s.id === studentId);
+    if (!student) {
+        showMessage('Student details are not available in your roster.', 'error');
+        return;
+    }
+    
+    const fullName = `${student.firstName || ''} ${student.lastName || ''}`.trim() || 'N/A';
+    const esc = (value) => AppUtils.sanitizeInput(value);
+    
+    document.getElementById('studentProfileBody').innerHTML = `
+        <div class="profile-detail-section">
+            <h3>${esc(fullName)}</h3>
+            <p class="profile-subtitle">${esc(getClassDisplayName(student.class))}</p>
+        </div>
+        <table class="profile-detail-table">
+            <tr>
+                <td><i class="fas fa-id-card"></i> Student ID</td>
+                <td>${esc(student.studentId || 'N/A')}</td>
+            </tr>
+            <tr>
+                <td><i class="fas fa-birthday-cake"></i> Date of Birth</td>
+                <td>${esc(student.dateOfBirth || student.dob || 'N/A')}</td>
+            </tr>
+            <tr>
+                <td><i class="fas fa-venus-mars"></i> Gender</td>
+                <td>${esc(student.gender || 'N/A')}</td>
+            </tr>
+            <tr>
+                <td><i class="fas fa-phone"></i> Parent / Guardian Phone</td>
+                <td>${esc(student.parentPhone || 'N/A')}</td>
+            </tr>
+            <tr>
+                <td><i class="fas fa-envelope"></i> Email</td>
+                <td>${esc(student.email || 'N/A')}</td>
+            </tr>
+            <tr>
+                <td><i class="fas fa-home"></i> Address</td>
+                <td>${esc(student.address || 'N/A')}</td>
+            </tr>
+        </table>
+    `;
+    
+    document.getElementById('studentProfileModal').style.display = 'flex';
 }
 
 // Export functions

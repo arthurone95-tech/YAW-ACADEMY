@@ -9,51 +9,30 @@ let allResults = [];
 let filteredResults = [];
 let currentAcademicYears = [];
 
-// NEW: Class levels structure (same as other files)
-const classLevels = [
-    { value: 'creche', label: 'Crèche' },
-    { value: 'nursery1', label: 'Nursery 1' },
-    { value: 'nursery2', label: 'Nursery 2' },
-    { value: 'kg1', label: 'Kindergarten 1' },
-    { value: 'kg2', label: 'Kindergarten 2' },
-    { value: 'basic1', label: 'Basic 1' },
-    { value: 'basic2', label: 'Basic 2' },
-    { value: 'basic3', label: 'Basic 3' },
-    { value: 'basic4', label: 'Basic 4' },
-    { value: 'basic5', label: 'Basic 5' },
-    { value: 'basic6', label: 'Basic 6' },
-    { value: 'jhs1', label: 'JHS 1' },
-    { value: 'jhs2', label: 'JHS 2' },
-    { value: 'jhs3', label: 'JHS 3' }
-];
+// Class levels, promotion flow and class helpers now come from js/school-data.js
 
-// NEW: Promotion flow mapping (same as other files)
-const promotionFlow = {
-    'creche': 'nursery1',
-    'nursery1': 'nursery2',
-    'nursery2': 'kg1',
-    'kg1': 'kg2',
-    'kg2': 'basic1',
-    'basic1': 'basic2',
-    'basic2': 'basic3',
-    'basic3': 'basic4',
-    'basic4': 'basic5',
-    'basic5': 'basic6',
-    'basic6': 'jhs1',
-    'jhs1': 'jhs2',
-    'jhs2': 'jhs3',
-    'jhs3': 'graduated'
-};
-
-// NEW: Get display name for class
-function getClassDisplayName(classValue) {
-    const classObj = classLevels.find(c => c.value === classValue);
-    return classObj ? classObj.label : classValue.toUpperCase();
+// Escape user/Firestore text before inserting it into HTML (XSS hardening)
+function h(value) {
+    return AppUtils.sanitizeInput(value);
 }
 
-// NEW: Get next class for promotion
-function getNextClass(currentClass) {
-    return promotionFlow[currentClass] || null;
+// Deep-escape the free-text fields of a result before report-card rendering
+function escapeResultForDisplay(result) {
+    if (!result) return result;
+    const safe = { ...result };
+    ['studentName', 'teacherRemarks', 'headTeacherRemarks', 'conduct', 'attitude', 'interest', 'attendance', 'totalDays']
+        .forEach(field => {
+            if (typeof safe[field] === 'string') safe[field] = AppUtils.sanitizeInput(safe[field]);
+        });
+    if (Array.isArray(safe.subjects)) {
+        safe.subjects = safe.subjects.map(subject => {
+            const copy = { ...subject };
+            if (typeof copy.name === 'string') copy.name = AppUtils.sanitizeInput(copy.name);
+            if (typeof copy.remarks === 'string') copy.remarks = AppUtils.sanitizeInput(copy.remarks);
+            return copy;
+        });
+    }
+    return safe;
 }
 
 // Initialize school results page
@@ -270,8 +249,8 @@ function renderSchoolResultsTable() {
         
         tableHTML += `
             <tr>
-                <td><strong>${student.studentName}</strong></td>
-                <td><span class="badge">${getClassDisplayName(student.studentClass)}</span></td>
+                <td><strong>${h(student.studentName)}</strong></td>
+                <td><span class="badge">${h(getClassDisplayName(student.studentClass))}</span></td>
                 <td>${latestResult ? latestResult.academicYear : '-'}</td>
                 <td>
                     ${term1Results.length > 0 ? 
@@ -377,6 +356,9 @@ async function viewStudentResult(studentId, term) {
                 ...resultDoc.data()
             };
             
+            // Ensure class position for the report card (legacy results)
+            await enrichResultWithPositions(result);
+            
             // Display report card in modal
             displayReportCard(result);
             
@@ -435,20 +417,23 @@ function filterByClass(className) {
 function displayReportCard(result) {
     const container = document.getElementById('reportCardContent');
     
+    // XSS hardening: escape free-text fields before interpolation
+    const safeResult = escapeResultForDisplay(result);
+    
     // Create report card based on class level - UPDATED with new class structure
     let reportHTML = '';
     
-    if (result.studentClass === 'creche') {
-        reportHTML = generateCrecheReportCard(result);
-    } else if (['nursery1', 'nursery2', 'kg1', 'kg2'].includes(result.studentClass)) {
-        reportHTML = generatePreschoolReportCard(result);
-    } else if (result.studentClass.startsWith('basic')) {
-        reportHTML = generatePrimaryReportCard(result);
-    } else if (result.studentClass.startsWith('jhs')) {
-        reportHTML = generateJHSReportCard(result);
+    if (safeResult.studentClass === 'creche') {
+        reportHTML = generateCrecheReportCard(safeResult);
+    } else if (['nursery1', 'nursery2', 'kg1', 'kg2'].includes(safeResult.studentClass)) {
+        reportHTML = generatePreschoolReportCard(safeResult);
+    } else if (safeResult.studentClass.startsWith('basic')) {
+        reportHTML = generatePrimaryReportCard(safeResult);
+    } else if (safeResult.studentClass.startsWith('jhs')) {
+        reportHTML = generateJHSReportCard(safeResult);
     } else {
         // Fallback for any other classes
-        reportHTML = generatePrimaryReportCard(result);
+        reportHTML = generatePrimaryReportCard(safeResult);
     }
     
     container.innerHTML = reportHTML;
@@ -912,6 +897,9 @@ async function printStudentReportCard(studentId) {
                 ...resultDoc.data()
             };
             
+            // Ensure class position for the report card (legacy results)
+            await enrichResultWithPositions(result);
+            
             // Display and print
             displayReportCard(result);
             setTimeout(() => {
@@ -933,9 +921,49 @@ function printAllReportCards() {
     // Implementation would iterate through filteredResults and print each
 }
 
-// Export results to Excel
+// Export results to CSV (opens directly in Excel)
 function exportResultsToExcel() {
-    showMessage('Excel export feature coming soon.', 'info');
+    if (!filteredResults || filteredResults.length === 0) {
+        showMessage('No results to export. Adjust the filters first.', 'info');
+        return;
+    }
+    
+    const buildCSVRow = (cells) => cells
+        .map(cell => '"' + String(cell === undefined || cell === null ? '' : cell).replace(/"/g, '""') + '"')
+        .join(',');
+    
+    const rows = [buildCSVRow(['Student Name', 'Class', 'Term', 'Academic Year', 'Average Score', 'Position'])];
+    
+    filteredResults.forEach(student => {
+        (student.results || []).forEach(result => {
+            let avgScore = 0;
+            if (result.subjects && result.subjects.length > 0) {
+                const total = result.subjects.reduce((sum, subject) => sum + (Number(subject.totalScore) || 0), 0);
+                avgScore = Number((total / result.subjects.length).toFixed(1));
+            }
+            rows.push(buildCSVRow([
+                student.studentName || 'N/A',
+                getClassDisplayName(student.studentClass),
+                result.term || 'N/A',
+                result.academicYear || 'N/A',
+                avgScore,
+                result.positionDisplay || result.positionInClass || 'N/A'
+            ]));
+        });
+    });
+    
+    const csvContent = '\uFEFF' + rows.join('\r\n'); // BOM so Excel opens UTF-8 correctly
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `yaw-academy-results-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    
+    showMessage(`Exported ${rows.length - 1} result row(s) to CSV.`, 'success');
 }
 
 // Close modal
@@ -959,7 +987,3 @@ window.printAllReportCards = printAllReportCards;
 window.exportResultsToExcel = exportResultsToExcel;
 window.closeModal = closeModal;
 window.downloadReportCardPDF = downloadReportCardPDF;
-
-// NEW: Export helper functions for use in HTML if needed
-window.getClassDisplayName = getClassDisplayName;
-window.getNextClass = getNextClass;

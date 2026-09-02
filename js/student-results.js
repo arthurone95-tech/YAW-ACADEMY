@@ -10,48 +10,30 @@ let studentAllResults = [];
 let studentFilteredResults = [];
 let performanceChart = null;
 
-// NEW: Class levels structure (same as other files)
-const classLevels = [
-    { value: 'creche', label: 'Crèche' },
-    { value: 'nursery1', label: 'Nursery 1' },
-    { value: 'nursery2', label: 'Nursery 2' },
-    { value: 'kg1', label: 'Kindergarten 1' },
-    { value: 'kg2', label: 'Kindergarten 2' },
-    { value: 'basic1', label: 'Basic 1' },
-    { value: 'basic2', label: 'Basic 2' },
-    { value: 'basic3', label: 'Basic 3' },
-    { value: 'basic4', label: 'Basic 4' },
-    { value: 'basic5', label: 'Basic 5' },
-    { value: 'basic6', label: 'Basic 6' },
-    { value: 'jhs1', label: 'JHS 1' },
-    { value: 'jhs2', label: 'JHS 2' },
-    { value: 'jhs3', label: 'JHS 3' }
-];
+// Class levels, promotion flow and class helpers now come from js/school-data.js
 
-// NEW: Get display name for class
-function getClassDisplayName(classValue) {
-    const classObj = classLevels.find(c => c.value === classValue);
-    return classObj ? classObj.label : classValue.toUpperCase();
+// Escape user/Firestore text before inserting it into HTML (XSS hardening)
+function h(value) {
+    return AppUtils.sanitizeInput(value);
 }
 
-// NEW: Check if class is early years
-function isEarlyYearsClass(className) {
-    return ['nursery1', 'nursery2', 'kg1', 'kg2'].includes(className);
-}
-
-// NEW: Check if class is Creche
-function isCrecheClass(className) {
-    return className === 'creche';
-}
-
-// NEW: Check if class is Primary
-function isPrimaryClass(className) {
-    return className.startsWith('basic');
-}
-
-// NEW: Check if class is JHS
-function isJHSClass(className) {
-    return className.startsWith('jhs');
+// Deep-escape the free-text fields of a result before report-card rendering
+function escapeResultForDisplay(result) {
+    if (!result) return result;
+    const safe = { ...result };
+    ['studentName', 'teacherRemarks', 'headTeacherRemarks', 'conduct', 'attitude', 'interest', 'attendance', 'totalDays']
+        .forEach(field => {
+            if (typeof safe[field] === 'string') safe[field] = AppUtils.sanitizeInput(safe[field]);
+        });
+    if (Array.isArray(safe.subjects)) {
+        safe.subjects = safe.subjects.map(subject => {
+            const copy = { ...subject };
+            if (typeof copy.name === 'string') copy.name = AppUtils.sanitizeInput(copy.name);
+            if (typeof copy.remarks === 'string') copy.remarks = AppUtils.sanitizeInput(copy.remarks);
+            return copy;
+        });
+    }
+    return safe;
 }
 
 // Initialize view results page
@@ -347,7 +329,7 @@ function renderStudentResultsList() {
             <div class="result-card">
                 <div class="result-header">
                     <div class="result-title">
-                        <h4>${result.term} Results - ${result.academicYear}</h4>
+                        <h4>${h(result.term)} Results - ${h(result.academicYear)}</h4>
                         <span class="result-class">${getClassDisplayName(result.studentClass)}</span>
                     </div>
                     <div class="result-date">
@@ -377,7 +359,7 @@ function renderStudentResultsList() {
                             <i class="fas fa-user-check"></i>
                             <div>
                                 <span class="stat-label">Conduct</span>
-                                <span class="stat-value">${result.conduct || 'N/A'}</span>
+                                <span class="stat-value">${h(result.conduct) || 'N/A'}</span>
                             </div>
                         </div>
                     </div>
@@ -416,7 +398,7 @@ function getTopSubjectsPreview(subjects) {
         .slice(0, 3);
     
     return sortedSubjects.map(subject => 
-        `${subject.name.split(' ')[0]}: ${subject.totalScore || 0}%`
+        `${AppUtils.sanitizeInput(subject.name.split(' ')[0])}: ${subject.totalScore || 0}%`
     ).join(', ');
 }
 
@@ -534,6 +516,9 @@ async function viewResultDetails(resultId) {
                 ...resultDoc.data()
             };
             
+            // Ensure class position for the report card (legacy results)
+            await enrichResultWithPositions(result);
+            
             // Display report card in modal
             displayStudentReportCard(result);
             
@@ -562,20 +547,23 @@ function formatDate(dateString) {
 function displayStudentReportCard(result) {
     const container = document.getElementById('reportCardView');
     
+    // XSS hardening: escape free-text fields before interpolation
+    const safeResult = escapeResultForDisplay(result);
+    
     // Create report card based on class level - UPDATED
     let reportHTML = '';
     
-    if (isCrecheClass(result.studentClass)) {
-        reportHTML = generateStudentCrecheReportCard(result);
-    } else if (isEarlyYearsClass(result.studentClass)) {
-        reportHTML = generateStudentEarlyYearsReportCard(result);
-    } else if (isPrimaryClass(result.studentClass)) {
-        reportHTML = generateStudentPrimaryReportCard(result);
-    } else if (isJHSClass(result.studentClass)) {
-        reportHTML = generateStudentJHSReportCard(result);
+    if (isCrecheClass(safeResult.studentClass)) {
+        reportHTML = generateStudentCrecheReportCard(safeResult);
+    } else if (isEarlyYearsClass(safeResult.studentClass)) {
+        reportHTML = generateStudentEarlyYearsReportCard(safeResult);
+    } else if (isPrimaryClass(safeResult.studentClass)) {
+        reportHTML = generateStudentPrimaryReportCard(safeResult);
+    } else if (isJHSClass(safeResult.studentClass)) {
+        reportHTML = generateStudentJHSReportCard(safeResult);
     } else {
         // Fallback for any other classes
-        reportHTML = generateStudentPrimaryReportCard(result);
+        reportHTML = generateStudentPrimaryReportCard(safeResult);
     }
     
     container.innerHTML = reportHTML;
@@ -1539,6 +1527,9 @@ async function printResult(resultId) {
                 ...resultDoc.data()
             };
             
+            // Ensure class position for the report card (legacy results)
+            await enrichResultWithPositions(result);
+            
             displayStudentReportCard(result);
             setTimeout(() => {
                 printCurrentReportCard();
@@ -1555,14 +1546,108 @@ function downloadCurrentReportCard() {
     showMessage('PDF download feature coming soon.', 'info');
 }
 
-// Download specific result
-function downloadResult(resultId) {
-    showMessage('Download feature coming soon.', 'info');
+// Save a CSV string as a downloaded file
+function downloadCSVBlob(csvContent, filename) {
+    const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
 }
 
-// Download all results
+// Escape a value for a CSV cell
+function csvCell(value) {
+    return '"' + String(value === undefined || value === null ? '' : value).replace(/"/g, '""') + '"';
+}
+
+// Download specific result as CSV
+function downloadResult(resultId) {
+    db.collection('results').doc(resultId).get()
+        .then(doc => {
+            if (!doc.exists) {
+                showMessage('Result not found.', 'error');
+                return;
+            }
+            const result = { id: doc.id, ...doc.data() };
+            
+            const rows = [
+                ['YAW ACADEMY - RESULT DETAIL'],
+                ['Student', csvCell(result.studentName || 'N/A')],
+                ['Class', csvCell(getClassDisplayName(result.studentClass))],
+                ['Term', csvCell(result.term || 'N/A')],
+                ['Academic Year', csvCell(result.academicYear || 'N/A')],
+                [''],
+                ['Subject', 'Class Score', 'Exam Score', 'Total', 'Remarks', 'Position']
+            ];
+            
+            (result.subjects || []).forEach(subject => {
+                rows.push([
+                    csvCell(subject.name || ''),
+                    subject.classScore !== undefined ? subject.classScore : '',
+                    subject.examScore !== undefined ? subject.examScore : '',
+                    subject.totalScore !== undefined ? subject.totalScore : '',
+                    csvCell(subject.remarks || ''),
+                    csvCell(subject.positionDisplay || subject.position || '')
+                ]);
+            });
+            
+            let avgScore = 0;
+            if (result.subjects && result.subjects.length > 0) {
+                const total = result.subjects.reduce((sum, subject) => sum + (Number(subject.totalScore) || 0), 0);
+                avgScore = Number((total / result.subjects.length).toFixed(1));
+            }
+            
+            rows.push(['']);
+            rows.push(['Average Score', avgScore + '%']);
+            rows.push(['Position', csvCell(result.positionDisplay || 'N/A')]);
+            
+            downloadCSVBlob(
+                rows.map(row => row.map(cell => csvCell(cell)).join(',')).join('\r\n'),
+                `result-${(result.term || 'term').replace(/\s+/g, '-')}-${(result.academicYear || 'year')}.csv`
+            );
+            showMessage('Result exported to CSV.', 'success');
+        })
+        .catch(error => {
+            console.error('Error exporting result CSV:', error);
+            showMessage('Could not export result. Please try again.', 'error');
+        });
+}
+
+// Download all filtered results as CSV
 function downloadAllResults() {
-    showMessage('Bulk download feature coming soon.', 'info');
+    if (studentFilteredResults.length === 0) {
+        showMessage('No results to export.', 'info');
+        return;
+    }
+    
+    const rows = [
+        ['Term', 'Academic Year', 'Class', 'Average Score', 'Position']
+    ];
+    
+    studentFilteredResults.forEach(result => {
+        let avgScore = 0;
+        if (result.subjects && result.subjects.length > 0) {
+            const total = result.subjects.reduce((sum, subject) => sum + (Number(subject.totalScore) || 0), 0);
+            avgScore = Number((total / result.subjects.length).toFixed(1));
+        }
+        rows.push([
+            csvCell(result.term || 'N/A'),
+            csvCell(result.academicYear || 'N/A'),
+            csvCell(getClassDisplayName(result.studentClass)),
+            avgScore,
+            csvCell(result.positionDisplay || 'N/A')
+        ]);
+    });
+    
+    downloadCSVBlob(
+        rows.map(row => row.join(',')).join('\r\n'),
+        `my-results-${new Date().toISOString().slice(0, 10)}.csv`
+    );
+    showMessage(`Exported ${rows.length - 1} result row(s) to CSV.`, 'success');
 }
 
 // Print all results
@@ -1601,10 +1686,3 @@ window.downloadCurrentReportCard = downloadCurrentReportCard;
 window.shareReportCard = shareReportCard;
 window.clearFilters = clearFilters;
 window.closeModal = closeModal;
-
-// NEW: Export helper functions
-window.getClassDisplayName = getClassDisplayName;
-window.isEarlyYearsClass = isEarlyYearsClass;
-window.isCrecheClass = isCrecheClass;
-window.isPrimaryClass = isPrimaryClass;
-window.isJHSClass = isJHSClass;

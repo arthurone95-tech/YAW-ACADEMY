@@ -51,6 +51,17 @@ function setupLoginForm() {
         loginBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Logging in...';
         loginBtn.disabled = true;
         
+        // Remember me: keep the session after the browser closes, otherwise
+        // keep it only for the current browser session (default behavior is LOCAL)
+        const rememberMe = document.getElementById('rememberMe') ? document.getElementById('rememberMe').checked : true;
+        try {
+            await auth.setPersistence(rememberMe
+                ? firebase.auth.Auth.Persistence.LOCAL
+                : firebase.auth.Auth.Persistence.SESSION);
+        } catch (persistenceError) {
+            console.warn('Could not set login persistence:', persistenceError.message);
+        }
+        
         try {
             // Sign in with Firebase
             const userCredential = await auth.signInWithEmailAndPassword(email, password);
@@ -62,6 +73,15 @@ function setupLoginForm() {
             if (userDoc.exists) {
                 const userData = userDoc.data();
                 const userRole = userData.role || 'student';
+                
+                // Block sign-in for deactivated accounts
+                if (userData.isActive === false) {
+                    showMessage('This account has been deactivated. Please contact the school administration.', 'error');
+                    await auth.signOut();
+                    loginBtn.innerHTML = originalText;
+                    loginBtn.disabled = false;
+                    return;
+                }
                 
                 // Check if selected role matches user's actual role
                 if (userRole !== selectedRole) {
@@ -264,6 +284,13 @@ async function checkLoginStatus() {
                         const userData = userDoc.data();
                         const userRole = userData.role || 'student';
                         
+                        // Deactivated accounts must not auto-redirect into the portal
+                        if (userData.isActive === false) {
+                            console.log('Deactivated account attempted to enter portal, signing out');
+                            await auth.signOut();
+                            return;
+                        }
+                        
                         console.log('User role from Firestore:', userRole);
                         
                         // Store user info
@@ -435,6 +462,15 @@ async function requireRole(requiredRole) {
             
             const userRole = userDoc.data().role;
             console.log('User role:', userRole, 'Required role:', requiredRole);
+            
+            // Deactivated accounts are not allowed into the portal
+            if (userDoc.data().isActive === false) {
+                console.log('Deactivated account, signing out');
+                await auth.signOut();
+                window.location.href = 'login.html';
+                resolve(false);
+                return;
+            }
             
             if (userRole !== requiredRole) {
                 console.log('Role mismatch, redirecting to appropriate dashboard');
