@@ -515,6 +515,7 @@
 
     <!-- JavaScript -->
     <script src="js/auth.js"></script>
+    <script src="js/utils.js"></script>
     
     <!-- Application Form JavaScript -->
     <script>
@@ -543,6 +544,22 @@
             document.getElementById('jobForm').style.display = 'none';
             window.scrollTo({ top: 0, behavior: 'smooth' });
         });
+        
+        // Persist an application to Firestore (best effort; WhatsApp is the primary channel)
+        function persistApplication(type, data) {
+            if (typeof db === 'undefined') return Promise.resolve(false);
+            return db.collection('applications').add({
+                type: type,
+                data: data,
+                status: 'new',
+                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            }).then(function() {
+                return true;
+            }).catch(function(error) {
+                console.error('Error persisting application:', error);
+                return false;
+            });
+        }
         
         // Student Application Form Submission
         document.getElementById('studentApplicationForm').addEventListener('submit', function(e) {
@@ -605,11 +622,14 @@
             const whatsappNumber = '233548501161'; // Student application number
             const whatsappURL = `https://wa.me/${whatsappNumber}?text=${encodedMessage}`;
             
+            // Store a copy in Firestore (best effort), then open WhatsApp
+            persistApplication('student', formData);
+            
             // Open WhatsApp
             window.open(whatsappURL, '_blank');
             
             // Show success message
-            alert('✅ Application form completed! Opening WhatsApp to send to Admissions Office...');
+            AppUtils.showToast('Application ready', 'Open WhatsApp to send your application to Admissions.', 'success');
             
             // Reset form
             document.getElementById('studentApplicationForm').reset();
@@ -693,11 +713,14 @@
             const whatsappNumber = '233509970363'; // Job application number
             const whatsappURL = `https://wa.me/${whatsappNumber}?text=${encodedMessage}`;
             
+            // Store a copy in Firestore (best effort), then open WhatsApp
+            persistApplication('job', formData);
+            
             // Open WhatsApp
             window.open(whatsappURL, '_blank');
             
             // Show success message
-            alert('✅ Job application completed! Opening WhatsApp to send to HR Department...');
+            AppUtils.showToast('Application ready', 'Open WhatsApp to send your application to HR.', 'success');
             
             // Reset form
             document.getElementById('jobApplicationForm').reset();
