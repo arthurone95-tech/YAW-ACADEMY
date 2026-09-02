@@ -32,31 +32,8 @@ const db = firebase.firestore();
 db.enablePersistence()
   .catch((err) => {
     if (err.code == 'failed-precondition') {
-      console.log('Multiple tabs open, persistence can only be enabled in one tab at a a time.');
+      console.log('Multiple tabs open, persistence can only be enabled in one tab at a time.');
     } else if (err.code == 'unimplemented') {
       console.log('The current browser doesn\'t support persistence');
     }
   });
-
-// ============================================
-// AUTH HELPERS
-// ============================================
-
-// Function to check if user is logged in and redirect
-function checkAuth() {
-  return new Promise((resolve) => {
-    auth.onAuthStateChanged((user) => {
-      resolve(user);
-    });
-  });
-}
-
-// Function to logout user (simplified version, main one is in auth.js)
-async function logoutUserSimple() {
-  try {
-    await auth.signOut();
-    window.location.href = "login.html";
-  } catch (error) {
-    console.error("Error logging out:", error);
-  }
-}

@@ -1773,10 +1773,6 @@ async function reactivateTeacher(teacherId) {
     loadTeachers();
 }
 
-function generateReport() {
-    showMessage('Report generation feature coming soon.', 'info');
-}
-
 // ============================================
 // EXPORT FUNCTIONS
 // ============================================
@@ -1802,7 +1798,6 @@ window.viewTeacher = viewTeacher;
 window.editTeacher = editTeacher;
 window.deleteTeacher = deleteTeacher;
 window.reactivateTeacher = reactivateTeacher;
-window.generateReport = generateReport;
 window.refreshEnrollmentTable = refreshEnrollmentTable;
 
 // NEW: Export announcement function

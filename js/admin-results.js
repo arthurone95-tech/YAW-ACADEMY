@@ -971,11 +971,6 @@ function closeModal(modalId) {
     document.getElementById(modalId).style.display = 'none';
 }
 
-// Download report card as PDF
-function downloadReportCardPDF() {
-    showMessage('PDF download feature coming soon.', 'info');
-}
-
 // Export functions for use in HTML
 window.loadSchoolResults = loadSchoolResults;
 window.filterByClass = filterByClass;
@@ -986,4 +981,3 @@ window.printReportCard = printReportCard;
 window.printAllReportCards = printAllReportCards;
 window.exportResultsToExcel = exportResultsToExcel;
 window.closeModal = closeModal;
-window.downloadReportCardPDF = downloadReportCardPDF;

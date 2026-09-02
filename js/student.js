@@ -393,14 +393,6 @@ function closeModal(modalId) {
     }
 }
 
-function downloadResultsPDF() {
-    showMessage('PDF download feature is coming soon.', 'info');
-}
-
-function downloadMaterials() {
-    showMessage('Download materials feature is coming soon.', 'info');
-}
-
 function contactTeacher() {
     if (!assignedTeacherInfo) {
         showMessage('No teacher assigned to your class yet.', 'info');
@@ -418,8 +410,6 @@ window.showSection = showSection;
 window.loadStudentResults = loadStudentResults;
 window.loadAndPrintResults = loadAndPrintResults; // NOW DEFINED
 window.closeModal = closeModal;
-window.downloadResultsPDF = downloadResultsPDF;
-window.downloadMaterials = downloadMaterials;
 window.contactTeacher = contactTeacher;
 
 // NEW: Export announcement function

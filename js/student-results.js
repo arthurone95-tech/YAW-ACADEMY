@@ -9,6 +9,7 @@ let studentUser = null;
 let studentAllResults = [];
 let studentFilteredResults = [];
 let performanceChart = null;
+let currentReportResult = null;
 
 // Class levels, promotion flow and class helpers now come from js/school-data.js
 
@@ -518,6 +519,9 @@ async function viewResultDetails(resultId) {
             
             // Ensure class position for the report card (legacy results)
             await enrichResultWithPositions(result);
+            
+            // Remember the current result for share/download helpers
+            currentReportResult = result;
             
             // Display report card in modal
             displayStudentReportCard(result);
@@ -1541,9 +1545,9 @@ async function printResult(resultId) {
     }
 }
 
-// Download current report card
+// Download current report card (opens the browser's Save as PDF print dialog)
 function downloadCurrentReportCard() {
-    showMessage('PDF download feature coming soon.', 'info');
+    printCurrentReportCard();
 }
 
 // Save a CSV string as a downloaded file
@@ -1650,14 +1654,92 @@ function downloadAllResults() {
     showMessage(`Exported ${rows.length - 1} result row(s) to CSV.`, 'success');
 }
 
-// Print all results
+// Print all results (browser print dialog with a clean summary)
 function printAllMyResults() {
-    showMessage('Bulk print feature coming soon.', 'info');
+    if (!studentFilteredResults || studentFilteredResults.length === 0) {
+        showMessage('No results to print.', 'info');
+        return;
+    }
+    
+    const rows = studentFilteredResults.map((result, index) => {
+        const avg = calculateAverageScore(result);
+        return `<tr>
+            <td>${index + 1}</td>
+            <td>${h(getClassDisplayName(result.studentClass))}</td>
+            <td>${h(result.term || '-')}</td>
+            <td>${h(result.academicYear || '-')}</td>
+            <td>${avg}%</td>
+            <td>${h(result.positionDisplay || result.positionInClass || '-')}</td>
+        </tr>`;
+    }).join('');
+    
+    const originalContent = document.body.innerHTML;
+    document.body.innerHTML = `
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <title>My Results - YAW ACADEMY</title>
+            <style>
+                @page { margin: 1cm; size: A4; }
+                body { font-family: Arial, sans-serif; color: #000; }
+                h1 { text-align: center; margin-bottom: 5px; }
+                .sub { text-align: center; color: #555; margin-bottom: 20px; }
+                table { width: 100%; border-collapse: collapse; }
+                th, td { border: 1px solid #000; padding: 8px; text-align: left; }
+                th { background: #eee; }
+            </style>
+        </head>
+        <body>
+            <h1>YAW ACADEMY</h1>
+            <div class="sub">My Results Summary (${studentFilteredResults.length} report(s))</div>
+            <table>
+                <thead>
+                    <tr><th>#</th><th>Class</th><th>Term</th><th>Academic Year</th><th>Average</th><th>Position</th></tr>
+                </thead>
+                <tbody>${rows}</tbody>
+            </table>
+        </body>
+        </html>
+    `;
+    window.print();
+    document.body.innerHTML = originalContent;
+    location.reload();
 }
 
-// Share report card
+// Share report card (Web Share API with clipboard fallback)
 function shareReportCard() {
-    showMessage('Share feature coming soon.', 'info');
+    const result = currentReportResult;
+    const shareText = result
+        ? `My ${result.term || ''} ${result.academicYear || ''} report at YAW ACADEMY` +
+          (result.studentName ? ` - ${result.studentName}` : '') +
+          (result.average ? ` (Average: ${result.average})` : '')
+        : 'My report card at YAW ACADEMY';
+    
+    const doShare = function(text) {
+        if (navigator.share) {
+            navigator.share({ title: 'YAW ACADEMY Report Card', text: text })
+                .catch(function(err) {
+                    if (err.name !== 'AbortError') {
+                        AppUtils.showToast('Could not share', 'Copying summary instead.', 'warning');
+                        copySummary(text);
+                    }
+                });
+        } else {
+            copySummary(text);
+        }
+    };
+    
+    const copySummary = function(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text)
+                .then(function() { AppUtils.showToast('Copied', 'Report summary copied to clipboard.', 'success'); })
+                .catch(function() { AppUtils.showToast('Share', 'Sharing is not supported on this device.', 'info'); });
+        } else {
+            AppUtils.showToast('Share', 'Sharing is not supported on this device.', 'info');
+        }
+    };
+    
+    doShare(shareText);
 }
 
 // Clear filters
