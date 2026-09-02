@@ -1,0 +1,311 @@
+================================================================================
+IMPLEMENTATION PLAN — YAW ACADEMY
+================================================================================
+
+Status: Approved findings (all) / Plan awaiting final approval
+Derived from: PROJECT ORIENTATION + PROJECT REVIEW & RECOMMENDATIONS
+Scope: Web portal for YAW Academy (public site + Firebase role portal)
+
+Guiding principles
+  - Ordering: server-side security first, then data-layer correctness, then
+    features, then performance/quality.
+  - K3 (single data module) is sequenced before the subject/grading fixes so
+    those are fixed once, in one place.
+  - Every phase is independently verifiable; risky/production-affecting steps
+    are flagged.
+
+================================================================================
+PHASE 1 — Firebase Security Rules & Project Config (Critical)
+================================================================================
+Problem / Objective:
+  A2: Authorization is client-side only; no rules file exists. Add real
+  server-side enforcement and make it reviewable/deployable.
+
+Changes:
+  - Create firestore.rules covering users, students, teachers, results,
+    announcements:
+      * Admin roles via a lookup on users/{uid}.
+      * Student: read/write only own doc and own results (matching studentId).
+      * Teacher: read own teachers doc; read/results entry for own assigned
+        class only; write announcements limited or admin-only.
+      * Public: unauthenticated block on all paths; gate announcements reads
+        to signed-in roles (or determine if public announcements are intended).
+  - Add firebase.json (+ optional .firebaserc) referencing firestore.rules.
+  - Document how to deploy (firebase deploy --only firestore:rules) in
+    README/docs/.
+
+Expected Result:
+  Data access enforced by the server; rules versioned in the repo.
+
+Verification:
+  Firestore Rules Playground test per access case; role-by-role manual test in
+  a STAGING project first. Deployment to the live project is a production
+  change (see Risks/Confirmations).
+
+Decision needed:
+  Whether announcements are public (unauthenticated) or staff/students-only.
+
+================================================================================
+PHASE 2 — Remove Plaintext Password Storage (Critical)
+================================================================================
+Problem / Objective:
+  A1/K2: Student and teacher passwords are written to Firestore in plaintext.
+
+Changes:
+  - In js/admin.js (createNewUser, saveNewStudent, saveNewTeacher): stop
+    writing the password field to students/teachers docs; keep only
+    passwordSet: true.
+  - Use Firebase Auth account creation + email verification/password-reset
+    invite so users set their own password (reuse/extend createUserAccount in
+    js/auth.js).
+  - Clean out storeAdminCredentials() / sessionStorage('adminPassword') dead
+    code (aligns with A4).
+
+Expected Result:
+  No plaintext credentials anywhere in Firestore.
+
+Verification:
+  Create a student and teacher in staging; inspect Firestore — no password
+  field; new user can log in via verified email + reset link.
+
+================================================================================
+PHASE 3 — Shared School-Data Module (High)
+================================================================================
+Problem / Objective:
+  K3/H1/B1/B2: Classes, promotion flow, subject lists, and grading rules are
+  duplicated across 6 files with divergent versions.
+
+Changes:
+  - Create js/school-data.js as the single source of truth:
+      * classLevels, CLASS_ORDER, promotionFlow, getClassDisplayName,
+        getClassLabel, isEarlyYearsClass, getSubjectsForClass,
+        getRemarksForScore.
+  - Update consumers (js/firebase-config.js, js/admin.js, js/teacher-results.js,
+    js/admin-results.js, js/student.js, js/student-results.js) to use it;
+    remove each local copy.
+  - Resolve the creche-subject and grading-scale conflicts using the confirmed
+    canonical definitions.
+
+Expected Result:
+  One definition set; saved data and rendered report cards can no longer drift.
+
+Verification:
+  Grep confirms single definitions; a sample result saved via entry form
+  renders identically in admin report card and student view.
+
+================================================================================
+PHASE 4 — Data-Integrity Fixes (Medium)
+================================================================================
+Problem / Objective:
+  B3/B4/B5: Positions never calculated; multiple user-record schemas;
+  enrollment totals misleading.
+
+Changes:
+  - Implement class-position calculation for report cards (rank by total
+    within class/academic year).
+  - Normalize fields written by the three user-creation paths (fullName,
+    assignedClasses vs class, consistent phone/qualification).
+  - Rework loadEnrollmentTable() totals to a true population count (created
+    minus removed references).
+
+Expected Result:
+  Accurate positions and consistent user records.
+
+Verification:
+  Manual check against a small sample class; confirm enrollment totals match
+  Firestore counts.
+
+================================================================================
+PHASE 5 — XSS Hardening (High)
+================================================================================
+Problem / Objective:
+  A3: Firestore data interpolated into innerHTML unsanitized.
+
+Changes:
+  - Add AppUtils.escapeHtml() (reuse sanitizeInput intent) and apply it to
+    every innerHTML insertion of Firestore/user data in announcements.js,
+    results/report-card rendering, and dashboards; prefer textContent where
+    markup is not needed.
+
+Expected Result:
+  Injected markup/scripts cannot execute.
+
+Verification:
+  Inject an onerror payload into a name/announcement; confirm it renders as
+  inert text in student/admin views.
+
+================================================================================
+PHASE 6 — Admin CRUD & Deactivation (High→Medium: D1, K6)
+================================================================================
+Problem / Objective:
+  Admin cannot view/edit/deactivate students and teachers; delete stubs are
+  unsafe.
+
+Changes:
+  - Implement view/edit for students and teachers (reuse existing detail
+    modals where present).
+  - Replace "delete" with soft deactivation: set isActive: false, keep all
+    records and result history, and exclude inactive users from rosters.
+
+Expected Result:
+  Admins can correct data and retire accounts without losing history.
+
+Verification:
+  Manual: edit a student record, deactivate a teacher, confirm they disappear
+  from dashboards but docs/results remain.
+
+================================================================================
+PHASE 7 — Staff/Student Feature Gaps (Medium: D2, D3, D4, D6)
+================================================================================
+Problem / Objective:
+  Dashboard promises features that are stubs.
+
+Changes:
+  - D4: Wire the student dashboard "Results" section to the existing
+    view-results.html flow (or embed it).
+  - D2: Teacher roster viewStudent -> navigate to a read-only student profile
+    (attendance/remarks await confirmation).
+  - D3: Provide CSV export of results and a report-card print stylesheet
+    (print-to-PDF covers PDF without new dependencies).
+  - D6: Optionally persist application submissions to Firestore before opening
+    WhatsApp (pending confirmation).
+
+Expected Result:
+  Promised features are reachable; export/print works.
+
+Verification:
+  Manual walk-throughs of each flow.
+
+================================================================================
+PHASE 8 — Public Site & UX Fixes (Medium/Low)
+================================================================================
+Problem / Objective:
+  D5, E1, C1, G3: Dead links, stale calendar, no-op "remember me", race-prone
+  setTimeout chains.
+
+Changes:
+  - Fix news.html / "Read More" / Apply links; update calendar to the current
+    school year terms; implement setPersistence for "Remember me".
+  - Replace timeout-guarded init with a proper load-then-init sequence (no
+    dependence on hidden dropdowns).
+
+Expected Result:
+  Working navigation, accurate dates, reliable init.
+
+Verification:
+  Link crawler + manual login/init tests.
+
+================================================================================
+PHASE 9 — Performance (High/Medium: F1, F2, F3, K4)
+================================================================================
+Problem / Objective:
+  120 MB of uncompressed images; whole-collection reads; duplicate fetches.
+
+Changes:
+  - Re-encode gallery/hero images to compressed WebP/AVIF + loading="lazy";
+    add cache/format headers via a small netlify.toml.
+  - Reduce duplicate Firestore calls (cache shared reads); scope announcement
+    queries with role-based filtering.
+
+Expected Result:
+  Faster loads, lower data cost.
+
+Verification:
+  Lighthouse + DevTools network comparison before/after.
+  Note: Image re-encoding changes asset files; keep originals available.
+
+================================================================================
+PHASE 10 — Reliability (Medium/Low: G1, G2)
+================================================================================
+Problem / Objective:
+  Errors invisible in production; no graceful fallback.
+
+Changes:
+  - Centralized AppUtils.handleError for consistent user-visible messages
+    (+ optional error-reporting endpoint if approved).
+  - Light fallback messaging if the Firebase CDN fails.
+
+Verification:
+  Simulate a failed query and confirm friendly, consistent feedback.
+
+================================================================================
+PHASE 11 — Testing & Verification (High: I1, K5)
+================================================================================
+Problem / Objective:
+  No automated checks.
+
+Changes:
+  - Add a lightweight verification harness, e.g. Node-based syntax/smoke
+    checks in a scripts/ folder ONLY if Node tooling is approved.
+  - Otherwise: a documented manual test matrix covering login-role routing,
+    CRUD, result save/render, and rules behavior.
+
+Expected Result:
+  Regression safety net.
+
+Verification:
+  Run the harness/checklist; all green.
+
+================================================================================
+PHASE 12 — Documentation & Repo Hygiene (Medium/Low: J1, J2, J3, H3, E2/E3, K7, K8)
+================================================================================
+Problem / Objective:
+  Outdated README/docs, dead code, native dialogs, no ARIA labels.
+
+Changes:
+  - Rewrite README for the portal system; update agent docs to match this
+    project (or replace with web-oriented docs).
+  - Add docs/ (rules, data schema, deploy).
+  - Remove dead code (updateStudentSubjects, legacy feedback paths).
+  - Replace alert/confirm with the app's modal/toast system + ARIA labels.
+
+Verification:
+  Docs read-through; grep for removed symbols; axe/ARIA spot-check.
+
+================================================================================
+CROSS-CUTTING RISKS
+================================================================================
+  1. Phase 3/5 touch many files -> regression risk.
+     Mitigation: keep changes mechanical; verify each page loads; do before
+     feature work.
+  2. Firestore rules deploy could break live app if too strict.
+     Mitigation: test in staging project first; rules written to match
+     current app behavior.
+  3. Image re-encoding -> large asset churn.
+     Mitigation: verify all 64 images render; keep originals.
+  4. Conflicting canonical subject/grading choice (B1/B2).
+     Mitigation: locked early via Confirmation 2.
+  5. Adding Node tooling changes project setup.
+     Mitigation: only if approved (Confirmation 6).
+
+================================================================================
+DECISIONS / CONFIRMATIONS NEEDED
+================================================================================
+  1. Are announcements public (unauthenticated) or staff/students-only?
+  2. Which subject lists (creche format; primary/JHS) and which grading-remarks
+     scale are CANONICAL - the firebase-config.js set (incl. UCMAS/French) or
+     the teacher-results.js set?
+  3. Should teacher dashboard include attendance tracking and remarks
+     submission (currently promised but absent), or keep scope to results only?
+  4. Should apply/application submissions be persisted to Firestore?
+  5. Error monitoring: just decent toasts, or a reporting service (e.g.,
+     Sentry)?
+  6. Is adding Node-based tooling (package.json, lint, smoke tests) acceptable,
+     or keep the project build-less and use a manual test matrix?
+  7. Committing the currently-untracked AGENTS.md / agent docs / opencode.json:
+     wanted as-is, or only after edits in Phase 12?
+  8. Rules deployment target: staging project first, then live - OK to modify
+     production Firestore rules when Phase 1 completes?
+
+Blocking matrix:
+  P1  -> Confirmation 1
+  P3  -> Confirmation 2
+  P7  -> Confirmations 3 and 4
+  P10 -> Confirmation 5
+  P11 -> Confirmation 6
+  P12 -> Confirmation 7
+  P1-deploy -> Confirmation 8
+
+================================================================================
+END OF PLAN
+================================================================================
