@@ -1,0 +1,164 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ============================================================
+    // HELPERS
+    // ============================================================
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function getUserData(uid) {
+      return get(/databases/$(database)/documents/users/$(uid)).data;
+    }
+
+    function getTeacherData(uid) {
+      return get(/databases/$(database)/documents/teachers/$(uid)).data;
+    }
+
+    function getStudentClass(studentId) {
+      let s = get(/databases/$(database)/documents/students/$(studentId)).data;
+      return s != null && s.class != null ? s.class : null;
+    }
+
+    function teacherAssignedClasses() {
+      let t = getTeacherData(request.auth.uid);
+      return t != null && t.assignedClasses != null ? t.assignedClasses : [];
+    }
+
+    function isAdmin() {
+      return signedIn() && getUserData(request.auth.uid) != null
+        && getUserData(request.auth.uid).role == 'admin';
+    }
+
+    function isTeacher() {
+      return signedIn() && getUserData(request.auth.uid) != null
+        && getUserData(request.auth.uid).role == 'teacher';
+    }
+
+    function isStudentOf(uid) {
+      return signedIn() && uid == request.auth.uid;
+    }
+
+    function teacherCanReadStudentClass(studentClass) {
+      return studentClass != null && studentClass in teacherAssignedClasses();
+    }
+
+    // A teacher may read results for results they created or for students in
+    // their assigned classes.
+    function teacherCanReadResult(studentId) {
+      return teacherCanReadStudentClass(getStudentClass(studentId));
+    }
+
+    // Self-service updates are limited to safe, non-role fields.
+    function safeUserProfileFields() {
+      return request.resource.data.diff(resource.data).affectedKeys()
+        .hasOnly(['name', 'phone', 'photoURL']);
+    }
+
+    function safeStudentProfileFields() {
+      return request.resource.data.diff(resource.data).affectedKeys()
+        .hasOnly(['firstName', 'lastName', 'phone', 'parentPhone', 'address', 'photoURL']);
+    }
+
+    function safeTeacherProfileFields() {
+      return request.resource.data.diff(resource.data).affectedKeys()
+        .hasOnly(['phone', 'photoURL', 'qualification', 'subjects']);
+    }
+
+    function newUserCanBeSelfCreatedRole() {
+      return request.resource.data.role != null
+        && request.resource.data.role in ['student', 'teacher'];
+    }
+
+    // ============================================================
+    // USERS  (login/role records)
+    // ============================================================
+    // NOTE: Account creation is initiated by an admin, but the Firebase
+    // client SDK signs the newly created user in when the account is made.
+    // The users/students/teachers documents are therefore written under the
+    // new user's own session, so self-creation of one's own record is
+    // permitted here. Role is never 'admin' on self-creation and role can
+    // never be changed later.
+    match /users/{uid} {
+      allow get: if isAdmin() || (signedIn() && uid == request.auth.uid);
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        || (signedIn() && uid == request.auth.uid && newUserCanBeSelfCreatedRole());
+      allow update: if isAdmin() || (signedIn() && uid == request.auth.uid && safeUserProfileFields());
+      allow delete: if false;
+    }
+
+    // ============================================================
+    // STUDENTS
+    // ============================================================
+    match /students/{id} {
+      allow get: if isAdmin()
+        || (isTeacher() && teacherCanReadStudentClass(resource.data.class))
+        || (signedIn() && id == request.auth.uid);
+      allow list: if isAdmin()
+        || (isTeacher() && resource.data.class in teacherAssignedClasses());
+      allow create: if isAdmin() || (signedIn() && id == request.auth.uid);
+      allow update: if isAdmin()
+        || (signedIn() && id == request.auth.uid && safeStudentProfileFields());
+      allow delete: if false;
+    }
+
+    // ============================================================
+    // TEACHERS
+    // ============================================================
+    // Readable by any signed-in user: the student dashboard shows assigned
+    // class-teacher contact details.
+    match /teachers/{id} {
+      allow read: if signedIn();
+      allow create: if isAdmin() || (signedIn() && id == request.auth.uid);
+      allow update: if isAdmin()
+        || (signedIn() && id == request.auth.uid && safeTeacherProfileFields());
+      allow delete: if false;
+    }
+
+    // ============================================================
+    // ANNOUNCEMENTS  (signed-in roles only)
+    // ============================================================
+    match /announcements/{id} {
+      allow read: if isAdmin() || isTeacher() || (signedIn()
+        && getUserData(request.auth.uid) != null
+        && getUserData(request.auth.uid).role == 'student');
+      allow create: if isAdmin() || isTeacher();
+      allow update, delete: if isAdmin();
+    }
+
+    // ============================================================
+    // RESULTS
+    // ============================================================
+    match /results/{id} {
+      allow get: if isAdmin()
+        || (signedIn() && resource.data.studentId == request.auth.uid)
+        || (isTeacher()
+            && (resource.data.createdBy == request.auth.uid
+                || teacherCanReadResult(resource.data.studentId)));
+      allow list: if isAdmin()
+        || (isTeacher()
+            && (resource.data.createdBy == request.auth.uid
+                || teacherCanReadResult(resource.data.studentId)));
+      allow create: if isAdmin()
+        || (isTeacher() && request.resource.data.createdBy == request.auth.uid);
+      allow update: if isAdmin()
+        || (isTeacher()
+            && resource.data.createdBy == request.auth.uid
+            && request.resource.data.studentId == resource.data.studentId
+            && request.resource.data.createdBy == resource.data.createdBy);
+      allow delete: if false;
+    }
+
+    // ============================================================
+    // APPLICATIONS  (public submissions)
+    // ============================================================
+    match /applications/{id} {
+      allow create: if true;
+      allow read, update, delete: if isAdmin();
+    }
+
+  }
+}

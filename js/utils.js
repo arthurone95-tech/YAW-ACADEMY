@@ -467,6 +467,166 @@ const AppUtils = {
                 }
             });
         }
+    },
+    
+    // Show a confirm dialog (ARIA-accessible, promise-based). Resolves true/false.
+    confirm: function(message, title = 'Please confirm', confirmLabel = 'Confirm', danger = false) {
+        if (typeof document === 'undefined') return Promise.resolve(false);
+        
+        return new Promise(function(resolve) {
+            const modal = document.createElement('div');
+            modal.className = 'modal active confirm-modal';
+            modal.setAttribute('role', 'alertdialog');
+            modal.setAttribute('aria-modal', 'true');
+            modal.setAttribute('aria-labelledby', 'confirmModalTitle');
+            
+            modal.innerHTML = `
+                <div class="modal-content" style="max-width: 460px;">
+                    <div class="modal-header">
+                        <h2 id="confirmModalTitle"><i class="fas fa-question-circle"></i> ${AppUtils.sanitizeInput(title)}</h2>
+                        <button class="close-modal" aria-label="Cancel">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <p>${AppUtils.sanitizeInput(message)}</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn-secondary confirm-cancel">Cancel</button>
+                        <button class="btn-primary confirm-ok" ${danger ? 'style="background-color:#dc3545;border-color:#dc3545;"' : ''}>${AppUtils.sanitizeInput(confirmLabel)}</button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            
+            const cleanup = function(result) {
+                if (modal.parentNode) modal.parentNode.removeChild(modal);
+                resolve(result);
+            };
+            
+            modal.querySelector('.confirm-ok').addEventListener('click', function() { cleanup(true); });
+            modal.querySelector('.confirm-cancel').addEventListener('click', function() { cleanup(false); });
+            modal.querySelector('.close-modal').addEventListener('click', function() { cleanup(false); });
+            modal.addEventListener('click', function(e) { if (e.target === modal) cleanup(false); });
+            
+            const onKey = function(e) {
+                if (e.key === 'Escape') {
+                    cleanup(false);
+                    document.removeEventListener('keydown', onKey);
+                }
+            };
+            document.addEventListener('keydown', onKey);
+            
+            const okBtn = modal.querySelector('.confirm-ok');
+            if (okBtn) setTimeout(function() { okBtn.focus(); }, 10);
+        });
+    },
+    
+    // Show a toast notification
+    showToast: function(title, message, type = 'info', options = {}) {
+        if (typeof document === 'undefined') return;
+        
+        let container = document.getElementById('toast-container');
+        if (!container) {
+            container = document.createElement('div');
+            container.id = 'toast-container';
+            container.className = 'toast-container';
+            document.body.appendChild(container);
+        }
+        
+        const validTypes = ['success', 'error', 'warning', 'info'];
+        if (validTypes.indexOf(type) === -1) type = 'info';
+        
+        const icons = { success: 'fa-check-circle', error: 'fa-exclamation-circle', warning: 'fa-exclamation-triangle', info: 'fa-info-circle' };
+        
+        const toast = document.createElement('div');
+        toast.className = 'toast ' + type;
+        toast.setAttribute('role', 'status');
+        toast.setAttribute('aria-live', 'polite');
+        toast.innerHTML = `
+            <i class="fas ${icons[type]}"></i>
+            <div class="toast-content">
+                <div class="toast-title">${AppUtils.sanitizeInput(title)}</div>
+                <div class="toast-message">${AppUtils.sanitizeInput(message)}</div>
+            </div>
+            <button class="toast-close" aria-label="Dismiss notification">&times;</button>
+        `;
+        
+        container.appendChild(toast);
+        
+        const dismiss = function() {
+            toast.style.transition = 'opacity 0.3s ease';
+            toast.style.opacity = '0';
+            setTimeout(function() {
+                if (toast.parentNode) toast.parentNode.removeChild(toast);
+            }, 300);
+        };
+        
+        toast.querySelector('.toast-close').addEventListener('click', dismiss);
+        
+        if (!options.persist) {
+            setTimeout(dismiss, options.duration || 4500);
+        }
+        
+        return toast;
+    },
+    
+    // Map a Firestore/app error to a friendly user message
+    friendlyErrorMessage: function(error) {
+        if (!error) return 'Something went wrong. Please try again.';
+        
+        const code = error.code || '';
+        switch (code) {
+            case 'permission-denied':
+                return 'You do not have permission to perform this action.';
+            case 'unavailable':
+            case 'network-error':
+                return 'Network error. Please check your connection and try again.';
+            case 'not-found':
+                return 'The requested record could not be found.';
+            case 'already-exists':
+                return 'This record already exists.';
+            case 'auth/invalid-login-credentials':
+            case 'auth/wrong-password':
+            case 'auth/user-not-found':
+                return 'Invalid email or password.';
+            case 'auth/too-many-requests':
+                return 'Too many attempts. Please try again later.';
+            case 'auth/email-already-in-use':
+                return 'An account with this email already exists.';
+            case 'auth/weak-password':
+                return 'Password is too weak. Use at least 6 characters.';
+            case 'auth/network-request-failed':
+                return 'Network error. Please check your connection and try again.';
+            default:
+                return 'Something went wrong. Please try again.';
+        }
+    },
+    
+    // Centralized error handling
+    handleError: function(error, context = '') {
+        if (error) {
+            console.error((context ? context + ': ' : '') + (error.message || error));
+        }
+        if (typeof document !== 'undefined') {
+            AppUtils.showToast('Something went wrong', AppUtils.friendlyErrorMessage(error), 'error');
+        }
+        return AppUtils.friendlyErrorMessage(error);
+    },
+    
+    // Detect whether the Firebase SDK failed to load from the CDN
+    firebaseUnavailable: function() {
+        return typeof window.firebase === 'undefined' ||
+            !window.firebase.app ||
+            typeof window.auth === 'undefined' ||
+            typeof window.db === 'undefined';
+    },
+    
+    // Show a persistent banner if the Firebase CDN failed to load
+    initFirebaseFallback: function() {
+        if (typeof document === 'undefined') return;
+        if (AppUtils.firebaseUnavailable()) {
+            AppUtils.showToast('Connection issue', 'The school portal could not connect to its services. Please check your connection and refresh the page.', 'warning', { persist: true });
+        }
     }
 };
 
@@ -477,7 +637,9 @@ window.AppUtils = AppUtils;
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function() {
         AppUtils.initSidebar();
+        AppUtils.initFirebaseFallback();
     });
 } else {
     AppUtils.initSidebar();
+    AppUtils.initFirebaseFallback();
 }
