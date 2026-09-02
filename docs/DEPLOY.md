@@ -45,13 +45,13 @@ root from:
 
 - **Firebase Hosting** — add a `hosting` block to `firebase.json`, then
   `firebase deploy --only hosting`.
-- **Netlify** — connect the repo; a `netlify.toml` (optional) can set cache
-  headers (e.g. long cache for `images/**`, `css/**`, `js/**`, short/no-cache for
-  `*.html`).
+- **Netlify** — connect the repo; `netlify.toml` (now included) sets cache and
+  security headers: long/immutable for `images/**`, `css/**`, `js/**`; revalidate
+  for `*.html`.
 
 ### Header suggestions (static hosts)
 ```toml
-# netlify.toml (optional)
+# netlify.toml (committed to the repo)
 [[headers]]
   for = "/images/*"
   [headers.values]

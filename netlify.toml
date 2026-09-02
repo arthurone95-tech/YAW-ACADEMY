@@ -1,0 +1,37 @@
+# YAW Academy — Netlify configuration
+# Static site; no build step. Serve the repository root directly.
+
+# Cache immutable assets long-term; they are content-hashed manually or change
+# rarely (images) and are individually referenced so a redeploy toggles the URL set.
+[[headers]]
+  for = "/images/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/css/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/js/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# HTML documents must always be revalidated so updates go live immediately.
+[[headers]]
+  for = "/*.html"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+# Security headers
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "SAMEORIGIN"
+
+# Redirect bare domain "/" to index.html (Netlify already serves index.html at /,
+# so this is defensive and handles any other html entry points).
+# Firebase init is not a build; nothing more needed for single-page entry.
